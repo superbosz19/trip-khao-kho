@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ทริปภูทับเบิก–เขาค้อ ด้วย Deepal S07</title>
+<title>แพลนทริป EV ภูทับเบิก–เขาค้อ</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,7 +29,7 @@ tailwind.config = {
 }
 </script>
 <style>
-  /* Layout idea: misty-mountain hero, then a sticky day switcher over a vertical timeline; EV battery % is the through-line. */
+  /* Layout idea: misty-mountain hero, sticky day switcher, a vertical timeline that flips into an editor; battery % is the through-line. */
   :root {
     --pine: #123B47;
     --mist: #EEF3F2;
@@ -47,17 +47,21 @@ tailwind.config = {
   .no-scrollbar { scrollbar-width: none; }
   .timeline-line::before {
     content: ""; position: absolute; left: 19px; top: 8px; bottom: 8px; width: 2px;
-    background: linear-gradient(var(--pine) 0 0) left/2px 100% no-repeat; opacity: .18;
+    background: var(--pine); opacity: .15;
   }
   :focus-visible { outline: 3px solid var(--dawn); outline-offset: 2px; border-radius: 8px; }
   .day-panel { animation: fade .25s ease; }
   @keyframes fade { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spin { animation: spin 1s linear infinite; }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .day-panel { animation: none; }
+    .day-panel, .spin { animation: none; }
   }
   input[type="checkbox"].chk { accent-color: var(--volt); width: 1.15rem; height: 1.15rem; }
-  input[type="number"]::-webkit-inner-spin-button { opacity: .4; }
+  .field { width: 100%; border: 1px solid rgba(18,59,71,.18); border-radius: .6rem; padding: .5rem .7rem; background: #fff; font-size: .95rem; }
+  .field:focus { outline: none; border-color: var(--pine); box-shadow: 0 0 0 3px rgba(18,59,71,.12); }
+  .flabel { display: block; font-family: var(--font-display); font-size: .75rem; color: rgba(28,42,46,.6); margin-bottom: .25rem; }
 </style>
 </head>
 <body class="antialiased">
@@ -69,16 +73,14 @@ tailwind.config = {
     <polygon fill="#24606F" opacity=".85" points="0,250 160,190 340,240 520,160 690,235 900,170 1080,245 1260,180 1440,230 1440,320 0,320"/>
     <polygon fill="#EEF3F2" points="0,300 240,270 480,292 720,262 960,290 1200,266 1440,288 1440,320 0,320"/>
   </svg>
-  <div class="absolute right-6 top-8 sm:right-16 sm:top-12 w-16 h-16 sm:w-24 sm:h-24 rounded-full bg-dawn/80 blur-[1px]" aria-hidden="true"></div>
+  <div class="absolute right-6 top-8 sm:right-16 sm:top-12 w-16 h-16 sm:w-24 sm:h-24 rounded-full bg-dawn/80" aria-hidden="true"></div>
 
   <div class="relative max-w-5xl mx-auto px-4 sm:px-6 pt-10 pb-36 sm:pt-16 sm:pb-48">
     <p class="inline-flex items-center gap-2 text-xs sm:text-sm font-display bg-white/10 rounded-full px-3 py-1">
       <i data-lucide="zap" class="w-4 h-4 text-dawn"></i> ทริปรถไฟฟ้า · Deepal New S07
     </p>
-    <h1 class="mt-4 text-3xl sm:text-5xl font-semibold leading-tight">ภูทับเบิก – เขาค้อ<br class="hidden sm:block"> 3 วัน 2 คืน</h1>
-    <p class="mt-3 max-w-xl text-white/80 text-base sm:text-lg">
-      ออกจากรังสิต ขึ้นไปนอนดูทะเลหมอกบนภูทับเบิก เที่ยวคาเฟ่และวัดบนเขาค้อ แล้วแวะซื้อของฝากที่เพชรบูรณ์ก่อนกลับ วางจุดชาร์จไว้ให้แบตไม่ต่ำกว่า 25% ตลอดทาง
-    </p>
+    <h1 id="heroTitle" class="mt-4 text-3xl sm:text-5xl font-semibold leading-tight"></h1>
+    <p id="heroDesc" class="mt-3 max-w-xl text-white/80 text-base sm:text-lg"></p>
 
     <div class="mt-6 flex flex-wrap items-center gap-3">
       <label for="startDate" class="flex items-center gap-2 bg-white text-ink rounded-xl px-3 py-2 shadow-sm">
@@ -96,8 +98,8 @@ tailwind.config = {
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
     <article class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm">
       <div class="flex items-center gap-2 text-pine"><i data-lucide="calendar-range" class="w-5 h-5"></i><span class="text-xs sm:text-sm font-display">ระยะเวลา</span></div>
-      <p class="mt-2 text-2xl sm:text-3xl font-display font-semibold tnum">3 วัน 2 คืน</p>
-      <p class="text-xs text-ink/60 mt-1 tnum" id="cardKm">ระยะทางรวม</p>
+      <p class="mt-2 text-2xl sm:text-3xl font-display font-semibold tnum" id="cardDays"></p>
+      <p class="text-xs text-ink/60 mt-1 tnum" id="cardKm"></p>
     </article>
     <article class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm">
       <div class="flex items-center gap-2 text-pine"><i data-lucide="wallet" class="w-5 h-5"></i><span class="text-xs sm:text-sm font-display">งบโดยประมาณ</span></div>
@@ -106,8 +108,7 @@ tailwind.config = {
     </article>
     <article class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm">
       <div class="flex items-center gap-2 text-pine"><i data-lucide="bed-double" class="w-5 h-5"></i><span class="text-xs sm:text-sm font-display">ที่พัก</span></div>
-      <p class="mt-2 text-sm sm:text-base font-display font-semibold leading-snug">คืน 1 · ชาเล่ต์ ภูทับเบิก</p>
-      <p class="text-sm sm:text-base font-display font-semibold leading-snug">คืน 2 · Green Bus View เขาค้อ</p>
+      <div id="cardStays" class="mt-2 space-y-0.5"></div>
     </article>
     <article class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm">
       <div class="flex items-center gap-2 text-pine"><i data-lucide="car-front" class="w-5 h-5"></i><span class="text-xs sm:text-sm font-display">การเดินทาง</span></div>
@@ -119,12 +120,38 @@ tailwind.config = {
 
 <!-- ============ STICKY NAV ============ -->
 <nav class="sticky top-0 z-30 mt-6 bg-mist/90 backdrop-blur border-b border-pine/10" aria-label="เลือกวัน">
-  <div class="max-w-5xl mx-auto px-4 sm:px-6">
-    <div class="flex gap-2 overflow-x-auto no-scrollbar py-3" role="tablist" id="dayTabs"></div>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 flex items-center gap-2">
+    <div class="flex gap-2 overflow-x-auto no-scrollbar py-3 flex-1" role="tablist" id="dayTabs"></div>
+    <button id="modeBtn" type="button" class="shrink-0 inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-display text-sm bg-dawn text-white shadow-sm hover:brightness-95"></button>
   </div>
 </nav>
 
 <main class="max-w-5xl mx-auto px-4 sm:px-6 pb-16">
+
+  <!-- ============ EDIT TOOLBAR ============ -->
+  <section id="editBar" class="hidden pt-6" aria-label="เครื่องมือแก้ไขแพลน">
+    <div class="rounded-2xl border-2 border-dashed border-dawn/60 bg-white p-5 sm:p-6">
+      <h2 class="text-xl font-semibold flex items-center gap-2"><i data-lucide="pencil-ruler" class="w-6 h-6 text-dawn"></i> โหมดออกแบบทริป</h2>
+      <ol class="mt-2 text-sm text-ink/70 list-decimal pl-5 space-y-0.5">
+        <li>เพิ่ม/ลบวัน และจุดแวะ ใส่ชื่อกับที่อยู่</li>
+        <li>วางลิงก์ Google Maps แบบเต็ม หรือพิกัด เช่น <span class="font-display tnum">16.6494, 101.0175</span> เพื่อให้ตำแหน่งแม่นที่สุด</li>
+        <li>กด "คำนวณระยะทาง" ระบบหาเส้นทางขับรถ ระยะ เวลา และความสูง แล้วคำนวณแบตให้</li>
+      </ol>
+      <div class="mt-4 grid sm:grid-cols-2 gap-3">
+        <div><label class="flabel" for="tripTitle">ชื่อทริป</label><input id="tripTitle" class="field font-display"></div>
+        <div><label class="flabel" for="tripDesc">คำอธิบายสั้น ๆ</label><input id="tripDesc" class="field"></div>
+      </div>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <button id="calcAll" type="button" class="inline-flex items-center gap-2 rounded-xl bg-pine text-white font-display text-sm px-4 py-2.5 hover:bg-pine-600"><i data-lucide="route" class="w-4 h-4"></i> คำนวณระยะทางทั้งทริป</button>
+        <button id="exportBtn" type="button" class="inline-flex items-center gap-2 rounded-xl border border-pine/25 text-pine font-display text-sm px-4 py-2.5 hover:border-pine"><i data-lucide="download" class="w-4 h-4"></i> บันทึกไฟล์แพลน (.json)</button>
+        <label for="importFile" class="cursor-pointer inline-flex items-center gap-2 rounded-xl border border-pine/25 text-pine font-display text-sm px-4 py-2.5 hover:border-pine"><i data-lucide="upload" class="w-4 h-4"></i> เปิดไฟล์แพลน</label>
+        <input id="importFile" type="file" accept="application/json,.json" class="sr-only">
+        <button id="resetTrip" type="button" class="inline-flex items-center gap-2 rounded-xl text-[#A33B20] font-display text-sm px-4 py-2.5 hover:bg-[#FDE4DD]"><i data-lucide="rotate-ccw" class="w-4 h-4"></i> กลับไปแพลนตั้งต้น</button>
+      </div>
+      <p id="calcStatus" class="mt-3 text-sm font-display text-pine min-h-[1.25rem]" role="status" aria-live="polite"></p>
+      <p class="mt-1 text-xs text-ink/50">แพลนบันทึกอัตโนมัติในเบราว์เซอร์นี้ ถ้าจะเปิดบนเครื่องอื่น ให้บันทึกไฟล์แพลนแล้วเปิดไฟล์นั้นที่เครื่องปลายทาง · ลิงก์ย่อ (maps.app.goo.gl) อ่านพิกัดไม่ได้ ให้เปิดลิงก์แล้วคัดลอก URL เต็มจากแถบที่อยู่ หรือกดค้างบนหมุดเพื่อคัดลอกพิกัด</p>
+    </div>
+  </section>
 
   <!-- ============ BATTERY SETTINGS ============ -->
   <section id="battery" class="pt-6 scroll-mt-20" aria-labelledby="battTitle">
@@ -132,19 +159,16 @@ tailwind.config = {
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="battTitle" class="text-xl font-semibold flex items-center gap-2"><i data-lucide="battery-charging" class="w-6 h-6 text-volt"></i> ตั้งค่าแบต & คำนวณแบตคงเหลือ</h2>
-          <p class="text-sm text-ink/60 mt-1">ปรับค่าแล้วแบตที่ทุกจุดในแพลนจะคำนวณใหม่ทันที แบต 68.8 kWh</p>
+          <p class="text-sm text-ink/60 mt-1">ปรับค่าแล้วแบตที่ทุกจุดคำนวณใหม่ทันที · แบต 68.8 kWh</p>
         </div>
         <button id="resetSettings" type="button" class="text-xs font-display text-pine/70 hover:text-pine underline underline-offset-2">คืนค่าเริ่มต้น</button>
       </div>
-
       <div class="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-5" id="settings"></div>
-
       <div id="tripAlert" class="mt-5 rounded-xl px-4 py-3 text-sm font-display flex items-start gap-2"></div>
-
       <div class="mt-5">
-        <div class="flex items-center justify-between text-xs text-ink/60 font-display">
+        <div class="flex items-center justify-between text-xs text-ink/60 font-display gap-2">
           <span>แบตตลอดทริป (แกนนอน = ระยะทางสะสม)</span>
-          <span class="inline-flex items-center gap-3"><span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-volt"></span>แบต</span><span class="inline-flex items-center gap-1"><span class="w-3 h-2 rounded-sm bg-dawn"></span>ชาร์จ</span></span>
+          <span class="inline-flex items-center gap-3 shrink-0"><span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-volt"></span>แบต</span><span class="inline-flex items-center gap-1"><span class="w-3 h-2 rounded-sm bg-dawn"></span>ชาร์จ</span></span>
         </div>
         <div id="battChart" class="mt-2 w-full"></div>
       </div>
@@ -152,15 +176,15 @@ tailwind.config = {
   </section>
 
   <!-- ============ ITINERARY ============ -->
-  <section id="itinerary" class="pt-6" aria-live="polite">
+  <section id="itinerary" class="pt-6 scroll-mt-16" aria-live="polite">
     <div id="dayPanel"></div>
   </section>
 
-  <!-- ============ BATTERY NOTE ============ -->
+  <!-- ============ RULES ============ -->
   <section class="mt-8 rounded-2xl bg-pine text-white p-5 sm:p-6">
     <h2 class="text-lg sm:text-xl font-semibold flex items-center gap-2"><i data-lucide="battery-charging" class="w-6 h-6 text-dawn"></i> กติกาแบต ใช้ได้ทั้งทริป</h2>
     <ul class="mt-3 grid sm:grid-cols-2 gap-x-6 gap-y-2 text-white/85 text-sm sm:text-base" id="rules"></ul>
-    <p class="mt-4 text-xs text-white/60">% แบตคำนวณจากระยะทางโดยประมาณ อัตรากินไฟที่ตั้ง และพลังงานขึ้น/ลงเขา ไม่รวมการสูญเสียขณะชาร์จ (~5–10%) ใช้ดูภาพรวม ควรเช็คสถานะตู้ชาร์จในแอป (PEA VOLTA, EV Station PluZ, EleXA) ก่อนออกเดินทาง</p>
+    <p class="mt-4 text-xs text-white/60">ระยะทางจาก OpenStreetMap (OSRM) ความสูงจาก Open-Meteo % แบตคำนวณจากอัตรากินไฟที่ตั้ง บวกพลังงานขึ้นเขา หักไฟที่ได้คืนตอนลงเขา ไม่รวมการสูญเสียขณะชาร์จ (~5–10%) ควรเช็คสถานะตู้ชาร์จในแอปก่อนออกเดินทาง</p>
   </section>
 
   <!-- ============ BUDGET + CHECKLIST ============ -->
@@ -170,7 +194,7 @@ tailwind.config = {
         <h2 class="text-xl font-semibold flex items-center gap-2"><i data-lucide="receipt" class="w-6 h-6 text-pine"></i> งบประมาณ</h2>
         <button id="resetBudget" type="button" class="text-xs font-display text-pine/70 hover:text-pine underline underline-offset-2">คืนค่าเริ่มต้น</button>
       </div>
-      <p class="text-sm text-ink/60 mt-1">ตัวเลขเป็นค่าประมาณสำหรับทั้งคันรถ แตะช่องเพื่อแก้ตามจริง ระบบรวมยอดให้อัตโนมัติ</p>
+      <p class="text-sm text-ink/60 mt-1">ค่าประมาณทั้งคันรถ แตะช่องเพื่อแก้ตามจริง ค่าชาร์จคำนวณจากแผนแบตอัตโนมัติ</p>
       <div class="mt-4 divide-y divide-pine/10" id="budgetList"></div>
       <div class="mt-4 pt-4 border-t-2 border-pine/20 flex items-center justify-between">
         <span class="font-display font-semibold">รวมทั้งทริป</span>
@@ -191,270 +215,401 @@ tailwind.config = {
   </div>
 
   <footer class="mt-12 text-center text-xs text-ink/50">
-    แพลนทริปเพชรบูรณ์ · ข้อมูลระยะทาง เวลา และ % แบตเป็นค่าประมาณ
+    แพลนทริป EV · ข้อมูลแผนที่ © OpenStreetMap contributors · ความสูงจาก Open-Meteo
   </footer>
 </main>
 
 <script>
-/* ---------------- DATA ---------------- */
+/* ================= CONSTANTS ================= */
 const TAGS = {
-  depart:   { label: 'ออกเดินทาง', icon: 'flag',            cls: 'bg-pine-100 text-pine' },
-  charge:   { label: 'ชาร์จแบต',   icon: 'zap',             cls: 'bg-dawn-100 text-[#9A5B05]' },
-  food:     { label: 'ร้านอาหาร',  icon: 'utensils',        cls: 'bg-[#FDE4DD] text-[#A33B20]' },
-  cafe:     { label: 'คาเฟ่',      icon: 'coffee',          cls: 'bg-[#F1E6DA] text-[#7A4B22]' },
-  shop:     { label: 'เติมเสบียง', icon: 'shopping-cart',   cls: 'bg-[#E6E4F6] text-[#4B428F]' },
-  sight:    { label: 'ท่องเที่ยว',  icon: 'camera',          cls: 'bg-[#DDEEF8] text-[#1D5F8A]' },
-  activity: { label: 'กิจกรรม',    icon: 'ticket',          cls: 'bg-[#E1F1F3] text-[#1E6B74]' },
-  souvenir: { label: 'ของฝาก',     icon: 'gift',            cls: 'bg-[#FBE3EE] text-[#9A2C5F]' },
-  stay:     { label: 'ที่พัก',      icon: 'bed-double',      cls: 'bg-volt-100 text-[#1D6E4B]' },
-  home:     { label: 'ถึงบ้าน',     icon: 'house',           cls: 'bg-pine-100 text-pine' }
+  depart:   { label: 'ออกเดินทาง', icon: 'flag',          cls: 'bg-pine-100 text-pine' },
+  charge:   { label: 'ชาร์จแบต',   icon: 'zap',           cls: 'bg-dawn-100 text-[#9A5B05]' },
+  food:     { label: 'ร้านอาหาร',  icon: 'utensils',      cls: 'bg-[#FDE4DD] text-[#A33B20]' },
+  cafe:     { label: 'คาเฟ่',      icon: 'coffee',        cls: 'bg-[#F1E6DA] text-[#7A4B22]' },
+  shop:     { label: 'เติมเสบียง', icon: 'shopping-cart', cls: 'bg-[#E6E4F6] text-[#4B428F]' },
+  sight:    { label: 'ท่องเที่ยว',  icon: 'camera',        cls: 'bg-[#DDEEF8] text-[#1D5F8A]' },
+  activity: { label: 'กิจกรรม',    icon: 'ticket',        cls: 'bg-[#E1F1F3] text-[#1E6B74]' },
+  souvenir: { label: 'ของฝาก',     icon: 'gift',          cls: 'bg-[#FBE3EE] text-[#9A2C5F]' },
+  stay:     { label: 'ที่พัก',      icon: 'bed-double',    cls: 'bg-volt-100 text-[#1D6E4B]' },
+  home:     { label: 'ถึงบ้าน',     icon: 'house',         cls: 'bg-pine-100 text-pine' }
 };
-
-const HOME = 'ลุมพินี ทาวน์ชิป รังสิต-คลอง 1 52 ซอย รังสิตนครนายก28/1 ตำบล ประชาธิปัตย์ อำเภอธัญบุรี ปทุมธานี 12130';
-const BANGCHAK = 'ปั๊มบางจากหล่มสัก(พ่อขุนผาเมือง) หจก.วานิชย์พิบูลย์ 219 ตำบล น้ำชุน อำเภอหล่มสัก เพชรบูรณ์ 67110';
-const CHALET = 'ชาเล่ต์ ภูทับเบิก ตำบล วังบาล อำเภอ หล่มเก่า เพชรบูรณ์ 67120';
-const GREENBUS = 'Green bus view inside hills khaokho 114 ตำบล เขาค้อ อำเภอเขาค้อ เพชรบูรณ์ 67270';
-
-const DAYS = [
-  {
-    id: 'day-1', short: 'วันที่ 1', title: 'รังสิต → ภูทับเบิก',
-    summary: 'วันขับยาว ชาร์จ 2 จุด ถึงที่พักก่อนแดดหมด',
-    drive: '~7 ชม.',
-    route: 'https://maps.app.goo.gl/dAHJoLHiqtP6tZX86',
-    stops: [
-      { time: '07:00', tag: 'depart', km: 0, extra: 0, name: 'ลุมพินี ทาวน์ชิป รังสิต-คลอง 1', addr: HOME,
-        note: 'ออกจากคอนโดแบต 80% ใช้ถ.พหลโยธิน → สระบุรี → ทล.21 มุ่งหน้าชัยบาดาล' },
-      { time: '09:30 – 10:00', tag: 'charge', km: 170, extra: 0, name: 'บริษัท เอสอาร์ เอ็กซ์ตร้า จำกัด (ชัยบาดาล)', addr: 'บริษัท เอสอาร์ เอ็กซ์ตร้า จำกัด 555,555/1 หมู่ 1 ตำบลชัยนารายณ์ อำเภอชัยบาดาล ลพบุรี 15130',
-        note: 'ห่างคอนโด ~170 กม. ชาร์จ DC ถึงค่าที่ตั้งไว้ ใช้ ~20–25 นาที' },
-      { time: '10:00 – 10:45', tag: 'food', km: 3, extra: 0, name: 'ก๋วยเตี๋ยว หยก เพลินเส้น', addr: 'ก๋วยเตี๋ยว หยก เพลินเส้น 64HG+XJ2 ตำบล นิคมลำนารายณ์ อำเภอชัยบาดาล ลพบุรี 15130',
-        note: 'มื้อสายใกล้จุดชาร์จ กินอิ่มแล้วขับยาวต่อเข้าเพชรบูรณ์' },
-      { time: '12:30 – 13:15', tag: 'shop', km: 145, extra: 0, name: 'แม็คโคร เพชรบูรณ์', addr: 'แม็คโคร เพชรบูรณ์ 300 ถนน คชเสนีย์ ตำบล ชอนไพร อำเภอเมืองเพชรบูรณ์ เพชรบูรณ์ 67000',
-        note: 'ซื้อน้ำ ขนม ของกินเล่นสำหรับ 2 คืนบนเขา บนเขาร้านค้าน้อยและราคาสูงกว่า' },
-      { time: '14:00 – 14:45', tag: 'charge', km: 42, extra: 0, name: 'ปั๊มบางจากหล่มสัก (พ่อขุนผาเมือง)', addr: BANGCHAK,
-        note: 'เติมให้ถึงค่าสูงสุดที่ตั้งไว้ก่อนไต่ขึ้นภูทับเบิก เผื่อเวลา ~30 นาที' },
-      { time: '16:00', tag: 'stay', km: 45, extra: 8, name: 'ชาเล่ต์ ภูทับเบิก', addr: CHALET,
-        note: 'ทางขึ้นชัน ~45 กม. ไต่ ~1,450 ม. (คิดพลังงานไต่เขาเพิ่ม ~8 kWh) เช็คอินแล้วรอดูพระอาทิตย์ตก ถามที่พักว่ามีที่ชาร์จ AC ไหม' }
-    ]
-  },
-  {
-    id: 'day-2', short: 'วันที่ 2', title: 'ภูทับเบิก → เขาค้อ',
-    summary: 'ดูทะเลหมอกตอนเช้า ลงเขาไปชาร์จที่หล่มสัก แล้วเที่ยวเขาค้อทั้งบ่าย',
-    drive: '~3 ชม.',
-    route: 'https://maps.app.goo.gl/FuYS4Gft2uvQDxUF6',
-    stops: [
-      { time: '06:00 – 08:00', tag: 'depart', km: 0, extra: 0, name: 'ชาเล่ต์ ภูทับเบิก', addr: CHALET,
-        note: 'ตื่นดูทะเลหมอกจากลานหน้าที่พัก เช้าอากาศเย็น เปิดฮีตเตอร์ห้องโดยสารก่อนออก' },
-      { time: '08:15 – 09:00', tag: 'cafe', km: 3, extra: 0, name: 'อาหยง คอฟฟี่ ภูทับเบิก', addr: 'อาหยง คอฟฟี่ ภูทับเบิก 317 หมู่ 8 บ้านเนิน อำเภอ หล่มเก่า เพชรบูรณ์ 67120',
-        note: 'มื้อเช้า กาแฟร้อนพร้อมวิวไร่กะหล่ำ' },
-      { time: '10:00 – 10:30', tag: 'charge', km: 45, extra: -5, name: 'ปั๊มบางจากหล่มสัก (พ่อขุนผาเมือง)', addr: BANGCHAK,
-        note: 'ขาลงเขาได้ไฟคืนจาก regen (~5 kWh) เติมอีกรอบ เพราะบนเขาค้อหาตู้ DC ยาก' },
-      { time: '11:15 – 12:30', tag: 'sight', km: 35, extra: 5, name: 'วัดพระธาตุผาซ่อนแก้ว', addr: 'วัดพระธาตุผาซ่อนแก้ว 95 ตำบล แคมป์สน อำเภอเขาค้อ เพชรบูรณ์ 67280',
-        note: 'ไฮไลต์พระพุทธรูป 5 องค์นั่งซ้อนกัน และลวดลายกระเบื้องโมเสก แต่งกายสุภาพ' },
-      { time: '12:45 – 13:30', tag: 'cafe', km: 2, extra: 0, name: 'Pino Latte Khao Kho', addr: 'Pino Latte Khao Kho 232 ตำบล แคมป์สน อำเภอเขาค้อ เพชรบูรณ์ 67280',
-        note: 'คาเฟ่ใกล้วัด แวะพักจิบเครื่องดื่มและถ่ายรูป' },
-      { time: '14:00 – 15:00', tag: 'food', km: 20, extra: 0, name: 'ครัว อิ่ม อร่อย', addr: 'ครัว อิ่ม อร่อย ตำบล ทุ่งสมอ อำเภอเขาค้อ เพชรบูรณ์ 67270',
-        note: 'มื้อกลางวัน (บ่าย) ระหว่างทางเข้าเขาค้อ' },
-      { time: '15:30 – 16:45', tag: 'activity', km: 10, extra: 0, name: 'Amazing Dinosaur เขาค้อ', addr: 'Amazing Dinosaur เขาค้อ (ลานจอดรถ) M238+8MW ตำบล เขาค้อ อำเภอเขาค้อ เพชรบูรณ์ 67270',
-        note: 'สวนไดโนเสาร์ เดินเล่นชมโมเดล นำรถไปจอดที่ลานจอดรถ' },
-      { time: '17:15', tag: 'stay', km: 5, extra: 0, name: 'Green Bus View Inside Hills', addr: GREENBUS,
-        note: 'เช็คอินที่พักคืนที่ 2 ถามที่พักเรื่องปลั๊ก AC สำหรับชาร์จข้ามคืน' }
-    ]
-  },
-  {
-    id: 'day-3', short: 'วันที่ 3', title: 'เขาค้อ → รังสิต',
-    summary: 'ม่อนแกะตอนเช้า ลงเขาไปเพชรบูรณ์ ซื้อของฝาก ชาร์จ 2 จุดกลับถึงบ้าน',
-    drive: '~6 ชม.',
-    route: 'https://www.google.com/maps/dir/Green+bus+view+inside+hills+khaokho+114+%E0%B8%95%E0%B8%B3%E0%B8%9A%E0%B8%A5+%E0%B9%80%E0%B8%82%E0%B8%B2%E0%B8%84%E0%B9%89%E0%B8%AD+%E0%B8%AD%E0%B8%B3%E0%B9%80%E0%B8%A0%E0%B8%AD%E0%B9%80%E0%B8%82%E0%B8%B2%E0%B8%84%E0%B9%89%E0%B8%AD+%E0%B9%80%E0%B8%9E%E0%B8%8A%E0%B8%A3%E0%B8%9A%E0%B8%B9%E0%B8%A3%E0%B8%93%E0%B9%8C+67270/%E0%B8%A1%E0%B9%88%E0%B8%AD%E0%B8%99%E0%B9%81%E0%B8%81%E0%B8%B0+%E0%B9%80%E0%B8%82%E0%B8%B2%E0%B8%84%E0%B9%89%E0%B8%AD+%E0%B9%83%E0%B8%81%E0%B8%A5%E0%B9%89+%E0%B8%95%E0%B8%B3%E0%B8%9A%E0%B8%A5+%E0%B9%80%E0%B8%82%E0%B8%B2%E0%B8%84%E0%B9%89%E0%B8%AD+%E0%B8%AD%E0%B8%B3%E0%B9%80%E0%B8%A0%E0%B8%AD%E0%B9%80%E0%B8%82%E0%B8%B2%E0%B8%84%E0%B9%89%E0%B8%AD+%E0%B9%80%E0%B8%9E%E0%B8%8A%E0%B8%A3%E0%B8%9A%E0%B8%B9%E0%B8%A3%E0%B8%93%E0%B9%8C+67270/PTT+Station+%E0%B8%9B%E0%B8%95%E0%B8%97.%E0%B8%AB%E0%B8%99%E0%B9%89%E0%B8%B2%E0%B8%84%E0%B9%88%E0%B8%B2%E0%B8%A2%E0%B8%9E%E0%B9%88%E0%B8%AD%E0%B8%82%E0%B8%B8%E0%B8%99%E0%B8%9C%E0%B8%B2%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87+(%E0%B8%99%E0%B9%89%E0%B8%B3%E0%B8%A1%E0%B8%B1%E0%B8%99%2BEV)+%E0%B8%AB%E0%B8%88%E0%B8%81.%E0%B8%A7%E0%B8%B5%E0%B8%A3%E0%B8%8A%E0%B8%B1%E0%B8%A2%E0%B8%AB%E0%B8%A5%E0%B9%88%E0%B8%A1%E0%B8%AA%E0%B8%B1%E0%B8%81%E0%B9%80%E0%B8%8B%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%A7%E0%B8%B4%E0%B8%AA+239+%E0%B8%96%E0%B8%99%E0%B8%99+%E0%B8%AA%E0%B8%A3%E0%B8%B0%E0%B8%9A%E0%B8%B8%E0%B8%A3%E0%B8%B5-%E0%B8%AB%E0%B8%A5%E0%B9%88%E0%B8%A1%E0%B8%AA%E0%B8%B1%E0%B8%81+%E0%B8%95%E0%B8%B3%E0%B8%9A%E0%B8%A5+%E0%B8%9A%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B9%82%E0%B8%95%E0%B8%81+%E0%B8%AD%E0%B8%B3%E0%B9%80%E0%B8%A0%E0%B8%AD%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87%E0%B9%80%E0%B8%9E%E0%B8%8A%E0%B8%A3%E0%B8%9A%E0%B8%B9%E0%B8%A3%E0%B8%93%E0%B9%8C+%E0%B9%80%E0%B8%9E%E0%B8%8A%E0%B8%A3%E0%B8%9A%E0%B8%B9%E0%B8%A3%E0%B8%93%E0%B9%8C+67000/%E0%B8%A3%E0%B9%89%E0%B8%B2%E0%B8%A2%E0%B8%81%E0%B9%8B%E0%B8%A7%E0%B8%A2%E0%B9%80%E0%B8%95%E0%B8%B5%E0%B9%8B%E0%B8%A2%E0%B8%A7%E0%B9%80%E0%B8%A3%E0%B8%B7%E0%B8%AD%E0%B8%8A%E0%B8%B2%E0%B8%A1%E0%B9%84%E0%B8%A1%E0%B9%89%E0%B8%AA%E0%B8%B2%E0%B8%82%E0%B8%B2%E0%B9%80%E0%B8%9E%E0%B8%8A%E0%B8%A3%E0%B8%9A%E0%B8%B9%E0%B8%A3%E0%B8%93%E0%B9%8C+7394%2BM9+%E0%B8%95%E0%B8%B3%E0%B8%9A%E0%B8%A5+%E0%B8%A7%E0%B8%B1%E0%B8%87%E0%B8%8A%E0%B8%A1%E0%B8%A0%E0%B8%B9+%E0%B8%AD%E0%B8%B3%E0%B9%80%E0%B8%A0%E0%B8%AD%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87%E0%B9%80%E0%B8%9E%E0%B8%8A%E0%B8%A3%E0%B8%9A%E0%B8%B9%E0%B8%A3%E0%B8%93%E0%B9%8C+%E0%B9%80%E0%B8%9E%E0%B8%8A%E0%B8%A3%E0%B8%9A%E0%B8%B9%E0%B8%A3%E0%B8%93%E0%B9%8C+67210/%E0%B9%84%E0%B8%A3%E0%B9%88%E0%B8%81%E0%B8%B3%E0%B8%99%E0%B8%B1%E0%B8%99%E0%B8%88%E0%B8%B8%E0%B8%A5+%E0%B8%AA%E0%B8%B2%E0%B8%82%E0%B8%B2+2+%E0%B8%95%E0%B8%B3%E0%B8%9A%E0%B8%A5+%E0%B8%A7%E0%B8%B1%E0%B8%87%E0%B8%8A%E0%B8%A1%E0%B8%A0%E0%B8%B9+%E0%B8%AD%E0%B8%B3%E0%B9%80%E0%B8%A0%E0%B8%AD%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87%E0%B9%80%E0%B8%9E%E0%B8%8A%E0%B8%A3%E0%B8%9A%E0%B8%B9%E0%B8%A3%E0%B8%93%E0%B9%8C+%E0%B9%80%E0%B8%9E%E0%B8%8A%E0%B8%A3%E0%B8%9A%E0%B8%B9%E0%B8%A3%E0%B8%93%E0%B9%8C+67210/PEA+VOLTA+Somsai,+%E0%B8%96%E0%B8%99%E0%B8%99+%E0%B8%AA%E0%B8%A3%E0%B8%B0%E0%B8%9A%E0%B8%B8%E0%B8%A3%E0%B8%B5+-+%E0%B8%AB%E0%B8%A5%E0%B9%88%E0%B8%A1%E0%B8%AA%E0%B8%B1%E0%B8%81+Nikonlamnarai,+Chaibadan,+%E0%B8%A5%E0%B8%9E%E0%B8%9A%E0%B8%B8%E0%B8%A3%E0%B8%B5+15130/%E0%B8%A5%E0%B8%B8%E0%B8%A1%E0%B8%9E%E0%B8%B4%E0%B8%99%E0%B8%B5+%E0%B8%97%E0%B8%B2%E0%B8%A7%E0%B8%99%E0%B9%8C%E0%B8%8A%E0%B8%B4%E0%B8%9B+%E0%B8%A3%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B4%E0%B8%95-%E0%B8%84%E0%B8%A5%E0%B8%AD%E0%B8%87+1+52+%E0%B8%8B%E0%B8%AD%E0%B8%A2+%E0%B8%A3%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B4%E0%B8%95%E0%B8%99%E0%B8%84%E0%B8%A3%E0%B8%99%E0%B8%B2%E0%B8%A2%E0%B8%8128%2F1+%E0%B8%95%E0%B8%B3%E0%B8%9A%E0%B8%A5+%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%8A%E0%B8%B2%E0%B8%98%E0%B8%B4%E0%B8%9B%E0%B8%B1%E0%B8%95%E0%B8%A2%E0%B9%8C+%E0%B8%AD%E0%B8%B3%E0%B9%80%E0%B8%A0%E0%B8%AD%E0%B8%98%E0%B8%B1%E0%B8%8D%E0%B8%9A%E0%B8%B8%E0%B8%A3%E0%B8%B5+%E0%B8%9B%E0%B8%97%E0%B8%B8%E0%B8%A1%E0%B8%98%E0%B8%B2%E0%B8%99%E0%B8%B5+12130/',
-    stops: [
-      { time: '06:00 – 08:00', tag: 'depart', km: 0, extra: 0, name: 'Green Bus View Inside Hills', addr: GREENBUS,
-        note: 'ดูหมอกยามเช้าที่ที่พัก เก็บของ เช็คเอาท์' },
-      { time: '08:15 – 09:30', tag: 'sight', km: 3, extra: 0, name: 'ม่อนแกะ เขาค้อ', addr: 'ม่อนแกะ เขาค้อ ตำบล เขาค้อ อำเภอเขาค้อ เพชรบูรณ์ 67270',
-        note: 'ฟาร์มแกะและคาเฟ่ ให้อาหารแกะ ถ่ายรูปกับวิวภูเขา มาช่วงเช้าอากาศดีที่สุด' },
-      { time: '10:30 – 11:00', tag: 'charge', km: 55, extra: -4, name: 'PTT Station หน้าค่ายพ่อขุนผาเมือง (น้ำมัน+EV)', addr: 'PTT Station ปตท.หน้าค่ายพ่อขุนผาเมือง (น้ำมัน+EV) หจก.วีรชัยหล่มสักเซอร์วิส 239 ถนน สระบุรี-หล่มสัก ตำบล บ้านโตก อำเภอเมืองเพชรบูรณ์ เพชรบูรณ์ 67000',
-        note: 'ขาลงจากเขาค้อได้ไฟคืน (~4 kWh) เติมก่อนวิ่งยาวลงใต้' },
-      { time: '11:15 – 12:00', tag: 'food', km: 18, extra: 0, name: 'ร้านก๋วยเตี๋ยวเรือชามไม้ สาขาเพชรบูรณ์', addr: 'ร้านก๋วยเตี๋ยวเรือชามไม้สาขาเพชรบูรณ์ 7394+M9 ตำบล วังชมภู อำเภอเมืองเพชรบูรณ์ เพชรบูรณ์ 67210',
-        note: 'มื้อกลางวันระหว่างทางลงใต้' },
-      { time: '12:15 – 13:00', tag: 'souvenir', km: 3, extra: 0, name: 'ไร่กำนันจุล สาขา 2', addr: 'ไร่กำนันจุล สาขา 2 ตำบล วังชมภู อำเภอเมืองเพชรบูรณ์ เพชรบูรณ์ 67210',
-        note: 'ซื้อมะขามหวานและของฝากเพชรบูรณ์ ร้านอยู่ห่างจากร้านก๋วยเตี๋ยวไม่ไกล' },
-      { time: '14:45 – 15:15', tag: 'charge', km: 140, extra: 0, name: 'PEA VOLTA สมใส (ชัยบาดาล)', addr: 'PEA VOLTA Somsai ถนน สระบุรี - หล่มสัก นิคมลำนารายณ์ ชัยบาดาล ลพบุรี 15130',
-        note: 'ชาร์จรอบสุดท้ายก่อนวิ่ง ~175 กม. กลับบ้าน' },
-      { time: '17:30', tag: 'home', km: 175, extra: 0, name: 'ถึงลุมพินี ทาวน์ชิป รังสิต', addr: HOME,
-        note: 'ถึงบ้าน ชาร์จต่อที่คอนโดได้' }
-    ]
-  }
+const BATTERY_KWH = 68.8;
+const SETTINGS_DEFAULT = { start: 80, cap: 85, use: 15, min: 25, price: 7.5, mass: 2250, speed: 80, kw: 100 };
+const SETTING_FIELDS = [
+  { key: 'start', label: 'แบตตอนออกเดินทาง',     unit: '%',           min: 50,   max: 100,  step: 1 },
+  { key: 'cap',   label: 'ชาร์จสูงสุดทุกจุด',      unit: '%',           min: 60,   max: 100,  step: 1 },
+  { key: 'use',   label: 'อัตรากินไฟเฉลี่ย',       unit: 'kWh/100 กม.', min: 12,   max: 22,   step: 0.5 },
+  { key: 'min',   label: 'แบตขั้นต่ำที่ยอมรับได้',   unit: '%',           min: 10,   max: 40,   step: 1 },
+  { key: 'price', label: 'ค่าชาร์จ DC',            unit: '฿/kWh',       min: 4,    max: 12,   step: 0.5 },
+  { key: 'mass',  label: 'น้ำหนักรถ + คน + ของ',    unit: 'กก.',          min: 2050, max: 2600, step: 50 },
+  { key: 'speed', label: 'ความเร็วเฉลี่ย (คิดเวลาขับ)', unit: 'กม./ชม.',     min: 50,   max: 110,  step: 5 },
+  { key: 'kw',    label: 'กำลังตู้ชาร์จ (ค่ารวม)',        unit: 'kW',          min: 30,   max: 360,  step: 10 }
 ];
 
+/* ================= DEFAULT TRIP ================= */
+const A = {
+  home:     'ลุมพินี ทาวน์ชิป รังสิต-คลอง 1 52 ซอย รังสิตนครนายก28/1 ตำบล ประชาธิปัตย์ อำเภอธัญบุรี ปทุมธานี 12130',
+  bangchak: 'ปั๊มบางจากหล่มสัก(พ่อขุนผาเมือง) หจก.วานิชย์พิบูลย์ 219 ตำบล น้ำชุน อำเภอหล่มสัก เพชรบูรณ์ 67110',
+  chalet:   'ชาเล่ต์ ภูทับเบิก ตำบล วังบาล อำเภอ หล่มเก่า เพชรบูรณ์ 67120',
+  greenbus: 'Green bus view inside hills khaokho 114 ตำบล เขาค้อ อำเภอเขาค้อ เพชรบูรณ์ 67270'
+};
+const C = { home: [13.9746933, 100.6320019], greenbus: [16.6494575, 101.0174728] };
+// s(time, tag, name, addr, note, km, extra, coords)
+const s = (time, tag, name, addr, note, km, extra, ll) => ({ time, tag, name, addr, note, km, extra, link: '', lat: ll ? ll[0] : null, lng: ll ? ll[1] : null, src: ll ? 'link' : '', kmSrc: 'est' });
+
+const DEFAULT_TRIP = {
+  title: 'ภูทับเบิก – เขาค้อ 3 วัน 2 คืน',
+  desc: 'ออกจากรังสิต ขึ้นไปนอนดูทะเลหมอกบนภูทับเบิก เที่ยวคาเฟ่และวัดบนเขาค้อ แล้วแวะซื้อของฝากที่เพชรบูรณ์ก่อนกลับ',
+  days: [
+    { title: 'รังสิต → ภูทับเบิก', summary: 'วันขับยาว ชาร์จ 2 จุด ถึงที่พักก่อนแดดหมด', stops: [
+      s('07:00', 'depart', 'ลุมพินี ทาวน์ชิป รังสิต-คลอง 1', A.home, 'ใช้ถ.พหลโยธิน → สระบุรี → ทล.21 มุ่งหน้าชัยบาดาล', 0, 0, C.home),
+      s('09:30 – 10:00', 'charge', 'บริษัท เอสอาร์ เอ็กซ์ตร้า จำกัด (ชัยบาดาล)', 'บริษัท เอสอาร์ เอ็กซ์ตร้า จำกัด 555,555/1 หมู่ 1 ตำบลชัยนารายณ์ อำเภอชัยบาดาล ลพบุรี 15130', 'ชาร์จ DC ถึงค่าที่ตั้งไว้ ใช้ ~20–25 นาที', 170, 0),
+      s('10:00 – 10:45', 'food', 'ก๋วยเตี๋ยว หยก เพลินเส้น', 'ก๋วยเตี๋ยว หยก เพลินเส้น 64HG+XJ2 ตำบล นิคมลำนารายณ์ อำเภอชัยบาดาล ลพบุรี 15130', 'มื้อสายใกล้จุดชาร์จ กินอิ่มแล้วขับยาวต่อเข้าเพชรบูรณ์', 3, 0),
+      s('12:30 – 13:15', 'shop', 'แม็คโคร เพชรบูรณ์', 'แม็คโคร เพชรบูรณ์ 300 ถนน คชเสนีย์ ตำบล ชอนไพร อำเภอเมืองเพชรบูรณ์ เพชรบูรณ์ 67000', 'ซื้อน้ำ ขนม ของกินเล่นสำหรับ 2 คืนบนเขา', 145, 0),
+      s('14:00 – 14:45', 'charge', 'ปั๊มบางจากหล่มสัก (พ่อขุนผาเมือง)', A.bangchak, 'เติมให้ถึงค่าสูงสุดที่ตั้งไว้ก่อนไต่ขึ้นภูทับเบิก', 42, 0),
+      s('16:00', 'stay', 'ชาเล่ต์ ภูทับเบิก', A.chalet, 'ทางขึ้นชัน ไต่ ~1,450 ม. เช็คอินแล้วรอดูพระอาทิตย์ตก ถามที่พักว่ามีที่ชาร์จ AC ไหม', 45, 8)
+    ]},
+    { title: 'ภูทับเบิก → เขาค้อ', summary: 'ดูทะเลหมอกตอนเช้า ลงเขาไปชาร์จที่หล่มสัก แล้วเที่ยวเขาค้อทั้งบ่าย', stops: [
+      s('06:00 – 08:00', 'depart', 'ชาเล่ต์ ภูทับเบิก', A.chalet, 'ตื่นดูทะเลหมอกจากลานหน้าที่พัก เปิดฮีตเตอร์ห้องโดยสารก่อนออก', 0, 0),
+      s('08:15 – 09:00', 'cafe', 'อาหยง คอฟฟี่ ภูทับเบิก', 'อาหยง คอฟฟี่ ภูทับเบิก 317 หมู่ 8 บ้านเนิน อำเภอ หล่มเก่า เพชรบูรณ์ 67120', 'มื้อเช้า กาแฟร้อนพร้อมวิวไร่กะหล่ำ', 3, 0),
+      s('10:00 – 10:30', 'charge', 'ปั๊มบางจากหล่มสัก (พ่อขุนผาเมือง)', A.bangchak, 'ขาลงเขาได้ไฟคืน เติมอีกรอบ เพราะบนเขาค้อหาตู้ DC ยาก', 45, -5),
+      s('11:15 – 12:30', 'sight', 'วัดพระธาตุผาซ่อนแก้ว', 'วัดพระธาตุผาซ่อนแก้ว 95 ตำบล แคมป์สน อำเภอเขาค้อ เพชรบูรณ์ 67280', 'พระพุทธรูป 5 องค์นั่งซ้อนกัน แต่งกายสุภาพ', 35, 5),
+      s('12:45 – 13:30', 'cafe', 'Pino Latte Khao Kho', 'Pino Latte Khao Kho 232 ตำบล แคมป์สน อำเภอเขาค้อ เพชรบูรณ์ 67280', 'คาเฟ่ใกล้วัด แวะพักจิบเครื่องดื่มและถ่ายรูป', 2, 0),
+      s('14:00 – 15:00', 'food', 'ครัว อิ่ม อร่อย', 'ครัว อิ่ม อร่อย ตำบล ทุ่งสมอ อำเภอเขาค้อ เพชรบูรณ์ 67270', 'มื้อกลางวัน (บ่าย) ระหว่างทางเข้าเขาค้อ', 20, 0),
+      s('15:30 – 16:45', 'activity', 'Amazing Dinosaur เขาค้อ', 'Amazing Dinosaur เขาค้อ (ลานจอดรถ) M238+8MW ตำบล เขาค้อ อำเภอเขาค้อ เพชรบูรณ์ 67270', 'สวนไดโนเสาร์ เดินเล่นชมโมเดล', 10, 0),
+      s('17:15', 'stay', 'Green Bus View Inside Hills', A.greenbus, 'เช็คอินที่พักคืนที่ 2 ถามเรื่องปลั๊ก AC สำหรับชาร์จข้ามคืน', 5, 0, C.greenbus)
+    ]},
+    { title: 'เขาค้อ → รังสิต', summary: 'ม่อนแกะตอนเช้า ลงเขาไปเพชรบูรณ์ ซื้อของฝาก ชาร์จ 2 จุดกลับถึงบ้าน', stops: [
+      s('06:00 – 08:00', 'depart', 'Green Bus View Inside Hills', A.greenbus, 'ดูหมอกยามเช้าที่ที่พัก เก็บของ เช็คเอาท์', 0, 0, C.greenbus),
+      s('08:15 – 09:30', 'sight', 'ม่อนแกะ เขาค้อ', 'ม่อนแกะ เขาค้อ ตำบล เขาค้อ อำเภอเขาค้อ เพชรบูรณ์ 67270', 'ฟาร์มแกะและคาเฟ่ ให้อาหารแกะ มาช่วงเช้าอากาศดีที่สุด', 3, 0, [16.5883808, 100.9902789]),
+      s('10:30 – 11:00', 'charge', 'PTT Station หน้าค่ายพ่อขุนผาเมือง (น้ำมัน+EV)', 'PTT Station ปตท.หน้าค่ายพ่อขุนผาเมือง (น้ำมัน+EV) หจก.วีรชัยหล่มสักเซอร์วิส 239 ถนน สระบุรี-หล่มสัก ตำบล บ้านโตก อำเภอเมืองเพชรบูรณ์ เพชรบูรณ์ 67000', 'ขาลงจากเขาค้อได้ไฟคืน เติมก่อนวิ่งยาวลงใต้', 55, -4, [16.3871331, 101.1269364]),
+      s('11:15 – 12:00', 'food', 'ร้านก๋วยเตี๋ยวเรือชามไม้ สาขาเพชรบูรณ์', 'ร้านก๋วยเตี๋ยวเรือชามไม้สาขาเพชรบูรณ์ 7394+M9 ตำบล วังชมภู อำเภอเมืองเพชรบูรณ์ เพชรบูรณ์ 67210', 'มื้อกลางวันระหว่างทางลงใต้', 18, 0, [16.2692352, 101.055908]),
+      s('12:15 – 13:00', 'souvenir', 'ไร่กำนันจุล สาขา 2', 'ไร่กำนันจุล สาขา 2 ตำบล วังชมภู อำเภอเมืองเพชรบูรณ์ เพชรบูรณ์ 67210', 'ซื้อมะขามหวานและของฝากเพชรบูรณ์', 3, 0, [16.2623931, 101.0481021]),
+      s('14:45 – 15:15', 'charge', 'PEA VOLTA สมใส (ชัยบาดาล)', 'PEA VOLTA Somsai ถนน สระบุรี - หล่มสัก นิคมลำนารายณ์ ชัยบาดาล ลพบุรี 15130', 'ชาร์จรอบสุดท้ายก่อนวิ่งกลับบ้าน', 140, 0, [15.2300473, 101.1272753]),
+      s('17:30', 'home', 'ถึงลุมพินี ทาวน์ชิป รังสิต', A.home, 'ถึงบ้าน ชาร์จต่อที่คอนโดได้', 175, 0, C.home)
+    ]}
+  ]
+};
+
 const BUDGET_DEFAULT = [
-  { id: 'charge',  label: 'ค่าชาร์จไฟ (คำนวณจากแผนแบต)', icon: 'zap',          color: '#E39B32', amount: 0, auto: true },
-  { id: 'stay',    label: 'ที่พัก 2 คืน',                  icon: 'bed-double',   color: '#2F9E6E', amount: 4000 },
-  { id: 'food',    label: 'อาหาร & คาเฟ่',                 icon: 'utensils',     color: '#C2553A', amount: 2500 },
-  { id: 'supply',  label: 'เสบียง (แม็คโคร)',               icon: 'shopping-cart',color: '#5B51A3', amount: 800 },
-  { id: 'ticket',  label: 'ค่าเข้าสถานที่ / กิจกรรม',        icon: 'ticket',       color: '#1D5F8A', amount: 500 },
-  { id: 'gift',    label: 'ของฝาก',                        icon: 'gift',         color: '#9A2C5F', amount: 1000 }
+  { id: 'charge', label: 'ค่าชาร์จไฟ (คำนวณจากแผนแบต)', icon: 'zap',           color: '#E39B32', amount: 0, auto: true },
+  { id: 'stay',   label: 'ที่พัก',                     icon: 'bed-double',    color: '#2F9E6E', amount: 4000 },
+  { id: 'food',   label: 'อาหาร & คาเฟ่',              icon: 'utensils',      color: '#C2553A', amount: 2500 },
+  { id: 'supply', label: 'เสบียง',                     icon: 'shopping-cart', color: '#5B51A3', amount: 800 },
+  { id: 'ticket', label: 'ค่าเข้าสถานที่ / กิจกรรม',     icon: 'ticket',        color: '#1D5F8A', amount: 500 },
+  { id: 'gift',   label: 'ของฝาก',                     icon: 'gift',          color: '#9A2C5F', amount: 1000 }
 ];
 
 const CHECKLIST = [
-  { group: 'รถและการชาร์จ', items: [
-    'โหลดแอป PEA VOLTA, EV Station PluZ, EleXA และผูกบัตร',
-    'สายชาร์จพกพา (Type 2 / ปลั๊กบ้าน)',
-    'เช็คลมยางและสภาพเบรกก่อนขึ้นเขา',
-    'ชาร์จรถที่คอนโดให้ได้ 80% คืนก่อนออก',
-    'โทรถามที่พักทั้ง 2 แห่งเรื่องที่ชาร์จ AC'
-  ]},
-  { group: 'เสื้อผ้า (อากาศหนาวบนเขา)', items: [
-    'เสื้อกันหนาว / แจ็กเก็ตกันลม',
-    'หมวกไหมพรม ถุงมือ ถุงเท้า',
-    'รองเท้าผ้าใบเดินสบาย',
-    'ชุดสุภาพสำหรับเข้าวัด'
-  ]},
-  { group: 'ของใช้ส่วนตัว', items: [
-    'บัตรประชาชน ใบขับขี่',
-    'ยาประจำตัว ยาแก้เมารถ',
-    'ครีมกันแดด ลิปบาล์ม โลชั่น',
-    'พาวเวอร์แบงก์ สายชาร์จมือถือ',
-    'เงินสดสำรอง (ร้านบนเขาบางร้านรับแต่เงินสด)'
-  ]},
-  { group: 'ถ่ายรูป & อื่น ๆ', items: [
-    'กล้อง / ขาตั้งกล้องสำหรับทะเลหมอก',
-    'ไฟฉาย / ไฟหน้าผาก',
-    'กระติกน้ำร้อน หรือแก้วเก็บอุณหภูมิ'
-  ]}
+  { group: 'รถและการชาร์จ', items: ['โหลดแอป PEA VOLTA, EV Station PluZ, EleXA และผูกบัตร', 'สายชาร์จพกพา (Type 2 / ปลั๊กบ้าน)', 'เช็คลมยางและสภาพเบรกก่อนขึ้นเขา', 'ชาร์จรถที่คอนโดให้ได้ตามแผนคืนก่อนออก', 'โทรถามที่พักเรื่องที่ชาร์จ AC'] },
+  { group: 'เสื้อผ้า (อากาศหนาวบนเขา)', items: ['เสื้อกันหนาว / แจ็กเก็ตกันลม', 'หมวกไหมพรม ถุงมือ ถุงเท้า', 'รองเท้าผ้าใบเดินสบาย', 'ชุดสุภาพสำหรับเข้าวัด'] },
+  { group: 'ของใช้ส่วนตัว', items: ['บัตรประชาชน ใบขับขี่', 'ยาประจำตัว ยาแก้เมารถ', 'ครีมกันแดด ลิปบาล์ม โลชั่น', 'พาวเวอร์แบงก์ สายชาร์จมือถือ', 'เงินสดสำรอง'] },
+  { group: 'ถ่ายรูป & อื่น ๆ', items: ['กล้อง / ขาตั้งกล้องสำหรับทะเลหมอก', 'ไฟฉาย / ไฟหน้าผาก', 'แก้วเก็บอุณหภูมิ'] }
 ];
 
-/* ---------------- HELPERS ---------------- */
+/* ================= HELPERS ================= */
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
+const $ = id => document.getElementById(id);
+const clone = o => JSON.parse(JSON.stringify(o));
+const uid = () => Math.random().toString(36).slice(2, 9);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 const fmtTHB = n => '฿' + Math.round(n).toLocaleString('th-TH');
 const fmt1 = n => (Math.round(n * 10) / 10).toLocaleString('th-TH', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const mapsUrl = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const icons = () => { try { lucide.createIcons(); } catch (e) {} };
+const hasLL = st => st.lat != null && st.lng != null;
+const fmtDur = min => { if (!min) return '–'; const t = Math.round(min), h = Math.floor(t / 60), m = t % 60; return h ? `${h} ชม. ${m} น.` : `${m} นาที`; };
 
-/* ---------------- BATTERY MODEL ---------------- */
-const BATTERY_KWH = 68.8;
-const SETTINGS_DEFAULT = { start: 80, cap: 85, use: 15, min: 25, price: 7.5 };
-const SETTING_FIELDS = [
-  { key: 'start', label: 'แบตตอนออกจากคอนโด', unit: '%',          min: 50, max: 100, step: 1 },
-  { key: 'cap',   label: 'ชาร์จสูงสุดทุกจุด',    unit: '%',          min: 60, max: 100, step: 1 },
-  { key: 'use',   label: 'อัตรากินไฟเฉลี่ย',     unit: 'kWh/100 กม.', min: 12, max: 22,  step: 0.5 },
-  { key: 'min',   label: 'แบตขั้นต่ำที่ยอมรับได้', unit: '%',          min: 10, max: 40,  step: 1 },
-  { key: 'price', label: 'ค่าชาร์จ DC',          unit: '฿/kWh',      min: 4,  max: 12,  step: 0.5 }
-];
-let settings = Object.assign({}, SETTINGS_DEFAULT, store.get('trip.settings', {}));
-let overrides = store.get('trip.chargeTo', {});   // stopKey -> % for a single charge stop
-
-DAYS.forEach((d, di) => d.stops.forEach((s, si) => { s.key = `d${di}s${si}`; }));
-
-function simulate() {
-  const kmPerPct = BATTERY_KWH / 100 / (settings.use / 100);   // km per 1%
-  let soc = settings.start, lowest = { soc: 999 }, cumKm = 0, kwhCharged = 0, chargeCount = 0;
-  const points = [];
-  DAYS.forEach((d, di) => {
-    d.calc = { km: 0, used: 0, charges: 0 };
-    d.stops.forEach((s, si) => {
-      const firstOfDay = si === 0;
-      // day 2/3 start at the hotel: same place as last night's stop, no driving
-      const legKwh = firstOfDay ? 0 : s.km * settings.use / 100 + s.extra;
-      const arrive = soc - legKwh / BATTERY_KWH * 100;
-      if (!firstOfDay) { d.calc.km += s.km; d.calc.used += legKwh; cumKm += s.km; }
-      let depart = arrive, added = 0, target = null;
-      if (s.tag === 'charge') {
-        target = overrides[s.key] ?? settings.cap;
-        if (target > arrive) { depart = target; added = (target - arrive) / 100 * BATTERY_KWH; kwhCharged += added; chargeCount++; d.calc.charges++; }
-      }
-      s.calc = { arrive, depart, legKwh, added, target, legKm: firstOfDay ? 0 : s.km };
-      if (!(di === 0 && si === 0) && arrive < lowest.soc) lowest = { soc: arrive, stop: s, day: d };
-      points.push({ km: cumKm, arrive, depart, charge: added > 0, day: di, first: firstOfDay });
-      soc = depart;
+function newStop(tag = 'sight') { return { id: uid(), time: '', stay: 30, tag, name: '', addr: '', note: '', link: '', lat: null, lng: null, src: '', km: 0, extra: 0, kmSrc: 'manual', dur: null, elev: null }; }
+const clockTimes = str => (String(str || '').match(/\d{1,2}[:.]\d{2}/g) || []).map(x => { const [h, m] = x.split(/[:.]/).map(Number); return h * 60 + m; });
+const toHHMM = min => { const m = ((Math.round(min) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+function normalize(t) {
+  t.days.forEach(d => {
+    d.id = d.id || uid();
+    if (!d.start) { const ts = d.stops[0] ? clockTimes(d.stops[0].time) : []; d.start = ts.length ? toHHMM(ts[ts.length - 1]) : '08:00'; }
+    d.stops.forEach((st, si) => {
+      st.id = st.id || uid();
+      if (st.stay == null) { const ts = clockTimes(st.time); st.stay = si === 0 ? 0 : (ts.length >= 2 ? Math.max(0, ts[1] - ts[0]) : 0); }
     });
   });
+  return t;
+}
+
+/* ================= STATE ================= */
+let trip = normalize(store.get('trip.v2', null) || clone(DEFAULT_TRIP));
+let settings = Object.assign({}, SETTINGS_DEFAULT, store.get('trip.settings', {}));
+let overrides = store.get('trip.chargeTo2', {});
+let mode = 'view';
+let current = Math.min(store.get('trip.day', 0), trip.days.length - 1);
+const saveTrip = () => store.set('trip.v2', trip);
+
+/* ================= BATTERY MODEL ================= */
+// DC charge time: per 1% step, power = min(charger, car's limit at that %). Car taper for LFP: ~140 kW below 80%, ~50 kW 80–90%, ~25 kW above 90%. +3 min to plug in / start.
+const carLimitKw = soc => soc < 80 ? 140 : soc < 90 ? 50 : 25;
+function chargeMinutes(from, to, kw = settings.kw) {
+  if (to <= from) return 0;
+  let min = 3;
+  for (let p = Math.floor(from); p < Math.ceil(to); p++) {
+    const lo = Math.max(p, from), hi = Math.min(p + 1, to);
+    const kwh = (hi - lo) / 100 * BATTERY_KWH;
+    min += kwh / Math.min(kw, carLimitKw(p)) * 60;
+  }
+  return min;
+}
+function simulate() {
+  const kmPerPct = BATTERY_KWH / 100 / (settings.use / 100);
+  let soc = settings.start, lowest = { soc: 999 }, cumKm = 0, kwhCharged = 0, chargeCount = 0, first = true;
+  const points = [];
+  trip.days.forEach((d, di) => {
+    d.calc = { km: 0, used: 0, charges: 0, dur: 0, chg: 0, end: null };
+    let clock = (clockTimes(d.start)[0] ?? 480);
+    d.stops.forEach((st, si) => {
+      const km = first ? 0 : (+st.km || 0);
+      const legKwh = first ? 0 : km * settings.use / 100 + (+st.extra || 0);
+      const arrive = soc - legKwh / BATTERY_KWH * 100;
+      d.calc.km += km; d.calc.used += legKwh; cumKm += km;
+      const driveMin = si === 0 ? 0 : (st.driveOverride != null && st.driveOverride !== '' ? +st.driveOverride : km / settings.speed * 60);
+      d.calc.dur += driveMin;
+      let depart = arrive, added = 0, target = null;
+      if (st.tag === 'charge') {
+        target = overrides[st.id] ?? settings.cap;
+        if (target > arrive) { depart = target; added = (target - arrive) / 100 * BATTERY_KWH; kwhCharged += added; chargeCount++; d.calc.charges++; }
+      }
+      const kw = +st.kw || settings.kw;
+      const chargeMin = added > 0 ? chargeMinutes(arrive, depart, kw) : 0;
+      d.calc.chg += chargeMin;
+      const eta = si === 0 ? null : clock + driveMin;
+      const etd = si === 0 ? clock : eta + Math.max(+st.stay || 0, chargeMin);
+      clock = etd;
+      if (si === d.stops.length - 1) d.calc.end = eta ?? etd;
+      st.calc = { arrive, depart, legKwh, added, target, km, driveMin, chargeMin, eta, etd, waitByCharge: chargeMin > (+st.stay || 0), kw };
+      if (!first && arrive < lowest.soc) lowest = { soc: arrive, stop: st, day: d, di };
+      points.push({ km: cumKm, arrive, depart, day: di, firstOfDay: si === 0, idx: points.length });
+      soc = depart; first = false;
+    });
+  });
+  if (lowest.soc === 999) lowest = { soc: settings.start, stop: { name: '–' }, day: { title: '' }, di: 0 };
   return { kmPerPct, lowest, totalKm: cumKm, kwhCharged, chargeCount, cost: kwhCharged * settings.price, points, end: soc };
 }
 let SIM = simulate();
-
 const battColor = p => p < settings.min ? '#C9302C' : p < settings.min + 15 ? '#E39B32' : '#2F9E6E';
 
-function battPill(s) {
-  const c = s.calc, low = c.arrive < settings.min;
-  const bar = p => `<span class="relative w-9 h-4 rounded-[4px] border-2 border-ink/30 overflow-hidden" aria-hidden="true">
-      <span class="absolute inset-y-0 left-0" style="width:${Math.max(0, Math.min(100, p))}%;background:${battColor(p)}"></span></span>`;
+function timeLabel(st, si, d) {
+  const c = st.calc || {}, isLast = si === d.stops.length - 1;
+  if (si === 0) return `ออก ${toHHMM(c.etd)}`;
+  if (isLast) return `ถึง ${toHHMM(c.eta)}`;
+  return `ถึง ${toHHMM(c.eta)} · ออก ${toHHMM(c.etd)}`;
+}
+function battPill(st) {
+  const c = st.calc; if (!c) return '';
+  const low = c.arrive < settings.min, shown = c.added > 0 ? c.depart : c.arrive;
   const txt = c.added > 0 ? `${Math.round(c.arrive)}% → ${Math.round(c.depart)}%` : `${Math.round(c.arrive)}%`;
   return `<span class="inline-flex items-center gap-2 text-xs font-display tnum ${low ? 'text-[#C9302C] font-semibold' : 'text-ink/70'}" title="แบตโดยประมาณ">
-      ${bar(c.added > 0 ? c.depart : c.arrive)}${txt}${low ? ' ต่ำกว่าขั้นต่ำ' : ''}</span>`;
+    <span class="relative w-9 h-4 rounded-[4px] border-2 border-ink/30 overflow-hidden" aria-hidden="true"><span class="absolute inset-y-0 left-0" style="width:${Math.max(0, Math.min(100, shown))}%;background:${battColor(shown)}"></span></span>${txt}${low ? ' ต่ำกว่าขั้นต่ำ' : ''}</span>`;
 }
 
-/* ---------------- SETTINGS UI ---------------- */
+/* ================= MAPS: COORDS, GEOCODE, ROUTE, ELEVATION ================= */
+function parseCoords(text) {
+  if (!text) return null;
+  let t = String(text); try { t = decodeURIComponent(t); } catch (e) {}
+  const pats = [
+    /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,
+    /[?&](?:q|query|ll|destination|center)=(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/,
+    /@(-?\d+\.\d+),(-?\d+\.\d+)/,
+    /^\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\s*$/
+  ];
+  for (const p of pats) {
+    const m = t.match(p);
+    if (m) { let a = +m[1], b = +m[2]; if (Math.abs(a) > 90) [a, b] = [b, a]; return { lat: a, lng: b }; }
+  }
+  return null;
+}
+const isShortLink = t => /goo\.gl|maps\.app/.test(t || '');
+
+async function geocodeQuery(q) {
+  const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=th&accept-language=th&q=' + encodeURIComponent(q);
+  const r = await fetch(url, { headers: { 'Accept': 'application/json' } });
+  if (!r.ok) throw new Error('geocode ' + r.status);
+  const j = await r.json();
+  return j[0] ? { lat: +j[0].lat, lng: +j[0].lon } : null;
+}
+async function resolveStop(st) {
+  const fromLink = parseCoords(st.link);
+  if (fromLink) { Object.assign(st, fromLink, { src: 'link' }); return true; }
+  if (hasLL(st) && st.src) return true;
+  const amphoe = (st.addr.match(/(?:อำเภอ|อ\.)\s*([^\s\d]+)/) || [])[1];
+  const province = (st.addr.match(/([^\s\d]+)\s+\d{5}/) || [])[1];
+  const tries = [[st.name, 'search'], [st.addr, 'search']];
+  if (amphoe || province) tries.push([[amphoe, province].filter(Boolean).join(' '), 'area']);
+  for (const [q, src] of tries) {
+    if (!q || !q.trim()) continue;
+    try { const r = await geocodeQuery(q); await sleep(1100); if (r) { Object.assign(st, r, { src }); return true; } }
+    catch (e) { await sleep(1100); }
+  }
+  return false;
+}
+function haversine(a, b) {
+  const R = 6371, rad = x => x * Math.PI / 180;
+  const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+async function routeLegs(pts) {
+  const coords = pts.map(p => `${p.lng.toFixed(6)},${p.lat.toFixed(6)}`).join(';');
+  const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${coords}?overview=false`);
+  const j = await r.json();
+  if (j.code !== 'Ok') throw new Error(j.code || 'route');
+  return j.routes[0].legs.map(l => ({ km: l.distance / 1000, dur: l.duration / 60 }));
+}
+async function elevations(pts) {
+  const r = await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${pts.map(p => p.lat.toFixed(5)).join(',')}&longitude=${pts.map(p => p.lng.toFixed(5)).join(',')}`);
+  const j = await r.json();
+  return j.elevation || [];
+}
+// energy for height change: climbing costs m·g·Δh / 0.85, descending gives back ~60%
+function climbKwh(dh) {
+  const e = settings.mass * 9.81 * Math.abs(dh) / 3.6e6;
+  return dh > 0 ? e / 0.85 : -e * 0.6;
+}
+
+function setStatus(msg, busy) {
+  $('calcStatus').innerHTML = msg ? `<span class="inline-flex items-center gap-2">${busy ? '<i data-lucide="loader-circle" class="w-4 h-4 spin"></i>' : ''}${msg}</span>` : '';
+  icons();
+}
+let calcBusy = false;
+async function calcDay(di) {
+  const d = trip.days[di];
+  const prev = di > 0 ? trip.days[di - 1].stops.slice(-1)[0] : null;
+  const chain = prev ? [prev, ...d.stops] : [...d.stops];
+  for (let i = 0; i < chain.length; i++) {
+    const st = chain[i];
+    if (st.link && parseCoords(st.link)) { Object.assign(st, parseCoords(st.link), { src: 'link' }); continue; }
+    if (hasLL(st) && st.src) continue;
+    setStatus(`${d.title || 'วันที่ ' + (di + 1)}: หาพิกัด "${esc(st.name || st.addr)}"`, true);
+    await resolveStop(st);
+  }
+  const ok = chain.filter(hasLL);
+  if (ok.length !== chain.length) {
+    const miss = chain.filter(x => !hasLL(x)).map(x => x.name || 'ไม่มีชื่อ');
+    setStatus(`หาพิกัดไม่เจอ: ${esc(miss.join(', '))} ลองวางลิงก์ Google Maps แบบเต็ม หรือพิกัด lat, lng`);
+  }
+  // compute legs between consecutive stops that have coordinates
+  setStatus(`${d.title || 'วันที่ ' + (di + 1)}: คำนวณเส้นทางขับรถ`, true);
+  let legs = null;
+  if (ok.length === chain.length && chain.length > 1) {
+    try { legs = await routeLegs(chain); } catch (e) { legs = null; }
+  }
+  let elev = [];
+  if (ok.length === chain.length) { try { elev = await elevations(chain); } catch (e) { elev = []; } }
+  chain.forEach((st, i) => { if (elev[i] != null) st.elev = Math.round(elev[i]); });
+  for (let i = 1; i < chain.length; i++) {
+    const st = chain[i], a = chain[i - 1];
+    if (!hasLL(st) || !hasLL(a)) continue;
+    if (legs) { st.km = Math.round(legs[i - 1].km * 10) / 10; st.dur = Math.round(legs[i - 1].dur); st.kmSrc = 'route'; }
+    else { st.km = Math.round(haversine(a, st) * 1.3 * 10) / 10; st.dur = null; st.kmSrc = 'line'; }
+    st.extra = (st.elev != null && a.elev != null) ? Math.round(climbKwh(st.elev - a.elev) * 10) / 10 : (st.extra || 0);
+  }
+  if (!prev && d.stops[0]) { d.stops[0].km = 0; d.stops[0].extra = 0; d.stops[0].dur = null; }
+  saveTrip();
+  return { ok: ok.length === chain.length, routed: !!legs };
+}
+async function runCalc(dayIdxs) {
+  if (calcBusy) return; calcBusy = true;
+  const btns = document.querySelectorAll('[data-calc]'); btns.forEach(b => b.disabled = true);
+  let allOk = true, anyLine = false;
+  try {
+    for (const di of dayIdxs) { const r = await calcDay(di); allOk = allOk && r.ok; anyLine = anyLine || !r.routed; refresh(); }
+    if (allOk && !anyLine) setStatus('คำนวณเสร็จ ระยะทางและเวลาจากเส้นทางขับรถจริง');
+    else if (allOk) setStatus('ต่อบริการเส้นทางไม่ได้ ใช้ระยะเส้นตรง × 1.3 แทน (ประมาณ) ลองกดใหม่อีกครั้งภายหลัง');
+  } catch (e) {
+    setStatus('คำนวณไม่สำเร็จ ตรวจการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่');
+  } finally { calcBusy = false; btns.forEach(b => b.disabled = false); refresh(); }
+}
+
+/* ================= HERO + SUMMARY ================= */
+function renderHero() {
+  $('heroTitle').textContent = trip.title || 'ทริปของฉัน';
+  $('heroDesc').textContent = trip.desc || '';
+  document.title = 'แพลนทริป EV · ' + (trip.title || '');
+  $('tripTitle').value = trip.title || '';
+  $('tripDesc').value = trip.desc || '';
+}
+function renderSummary() {
+  const S = SIM, n = trip.days.length;
+  $('cardDays').textContent = n > 1 ? `${n} วัน ${n - 1} คืน` : `${n} วัน`;
+  $('cardKm').textContent = `ระยะทางรวม ~${Math.round(S.totalKm)} กม.`;
+  const totDrive = trip.days.reduce((a, d) => a + (d.calc ? d.calc.dur : 0), 0), totChg = trip.days.reduce((a, d) => a + (d.calc ? d.calc.chg : 0), 0);
+  $('cardCar').textContent = `ขับ ~${fmtDur(totDrive)} · ชาร์จ ${S.chargeCount} ครั้ง ~${fmtDur(totChg)} · สูงสุด ${settings.cap}%`;
+  const stays = [];
+  trip.days.forEach((d, i) => d.stops.forEach(st => { if (st.tag === 'stay') stays.push(`คืน ${stays.length + 1} · ${st.name}`); }));
+  $('cardStays').innerHTML = (stays.length ? stays : ['ยังไม่ได้เพิ่มที่พัก']).map(t => `<p class="text-sm sm:text-base font-display font-semibold leading-snug">${esc(t)}</p>`).join('');
+
+  $('kmPerPct').textContent = `${fmt1(S.kmPerPct)} กม.`;
+  $('rangeAtCap').textContent = `ชาร์จถึง ${settings.cap}% ลงถึง ${settings.min}% วิ่งได้ ~${Math.round((settings.cap - settings.min) * S.kmPerPct)} กม.`;
+
+  const a = $('tripAlert'), lo = S.lowest;
+  if (lo.soc < settings.min) {
+    a.className = 'mt-5 rounded-xl px-4 py-3 text-sm font-display flex items-start gap-2 bg-[#FBE1E0] text-[#8E1F1B]';
+    a.innerHTML = `<i data-lucide="triangle-alert" class="w-5 h-5 shrink-0"></i><span>แบตจะเหลือ ${Math.round(lo.soc)}% ตอนถึง "${esc(lo.stop.name)}" (วันที่ ${lo.di + 1}) ต่ำกว่าขั้นต่ำ ${settings.min}% ลองเพิ่มค่าชาร์จสูงสุด เพิ่มจุดชาร์จ หรือปรับชาร์จเฉพาะจุดก่อนหน้า</span>`;
+  } else {
+    a.className = 'mt-5 rounded-xl px-4 py-3 text-sm font-display flex items-start gap-2 bg-volt-100 text-[#1D6E4B]';
+    a.innerHTML = `<i data-lucide="shield-check" class="w-5 h-5 shrink-0"></i><span>ปลอดภัยตลอดทริป แบตต่ำสุด ${Math.round(lo.soc)}% ตอนถึง "${esc(lo.stop.name)}" (วันที่ ${lo.di + 1}) · ชาร์จรวม ${Math.round(S.kwhCharged)} kWh ≈ ${fmtTHB(S.cost)} · จบทริปเหลือ ${Math.round(S.end)}%</span>`;
+  }
+  $('rules').innerHTML = [
+    `ชาร์จสูงสุด ${settings.cap}% ทุกจุด (ปรับเฉพาะจุดได้ในการ์ดชาร์จ)`,
+    `อัตรากินไฟ ${settings.use} kWh/100 กม. ได้ 1% ต่อ ~${fmt1(S.kmPerPct)} กม.`,
+    `แบตเหลือ ~${settings.min + 15}% ระหว่างทาง ให้แวะชาร์จจุดที่ใกล้ที่สุดได้เลย`,
+    `ขึ้นเขา 1,000 ม. ใช้ไฟเพิ่ม ~${fmt1(climbKwh(1000))} kWh ลงเขาได้คืน ~${fmt1(-climbKwh(-1000))} kWh`,
+    `เวลาขับคิดที่ ${settings.speed} กม./ชม. ทางขึ้นเขาจริงช้ากว่านี้ เผื่อเวลาเพิ่ม`,
+    `เวลาชาร์จคิดตู้ ${settings.kw} kW (ปรับรายจุดได้) รถรับได้ ~140 kW ถึง 80% แล้วช้าลง +3 นาทีเสียบสาย`,
+    'เช้าบนเขาอากาศเย็น เผื่อแบตเพิ่ม 3–5%'
+  ].map(t => `<li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 mt-1 shrink-0 text-dawn"></i>${t}</li>`).join('');
+}
+
+/* ================= SETTINGS ================= */
 function renderSettings() {
-  document.getElementById('settings').innerHTML = SETTING_FIELDS.map(f => `
+  $('settings').innerHTML = SETTING_FIELDS.map(f => `
     <div>
       <div class="flex items-baseline justify-between gap-2">
         <label for="set-${f.key}" class="text-sm font-display">${f.label}</label>
-        <span class="font-display font-semibold text-pine tnum"><span id="val-${f.key}">${settings[f.key]}</span> <span class="text-xs text-ink/50 font-normal">${f.unit}</span></span>
+        <span class="font-display font-semibold text-pine tnum"><span id="val-${f.key}">${settings[f.key].toLocaleString('th-TH')}</span> <span class="text-xs text-ink/50 font-normal">${f.unit}</span></span>
       </div>
-      <input id="set-${f.key}" data-k="${f.key}" type="range" min="${f.min}" max="${f.max}" step="${f.step}" value="${settings[f.key]}"
-             class="mt-2 w-full accent-[#123B47]">
-      <div class="flex justify-between text-[11px] text-ink/40 tnum"><span>${f.min}</span><span>${f.max}</span></div>
+      <input id="set-${f.key}" data-k="${f.key}" type="range" min="${f.min}" max="${f.max}" step="${f.step}" value="${settings[f.key]}" class="mt-2 w-full accent-[#123B47]">
+      <div class="flex justify-between text-[11px] text-ink/40 tnum"><span>${f.min.toLocaleString('th-TH')}</span><span>${f.max.toLocaleString('th-TH')}</span></div>
     </div>`).join('') + `
-    <div class="rounded-xl bg-mist px-4 py-3 self-start">
+    <div class="rounded-xl bg-mist px-4 py-3 self-start sm:col-span-2 lg:col-span-3">
       <p class="text-xs text-ink/55 font-display">ระยะต่อแบต 1%</p>
       <p class="font-display text-xl font-semibold tnum" id="kmPerPct"></p>
       <p class="text-xs text-ink/55 mt-1 tnum" id="rangeAtCap"></p>
     </div>`;
   document.querySelectorAll('#settings input[type=range]').forEach(r => r.addEventListener('input', () => {
     settings[r.dataset.k] = +r.value;
-    document.getElementById('val-' + r.dataset.k).textContent = r.value;
-    store.set('trip.settings', settings);
-    refresh();
+    $('val-' + r.dataset.k).textContent = (+r.value).toLocaleString('th-TH');
+    store.set('trip.settings', settings); refresh(true);
   }));
 }
-document.getElementById('resetSettings').addEventListener('click', () => {
+$('resetSettings').addEventListener('click', () => {
   settings = Object.assign({}, SETTINGS_DEFAULT); overrides = {};
-  store.set('trip.settings', settings); store.set('trip.chargeTo', overrides);
+  store.set('trip.settings', settings); store.set('trip.chargeTo2', overrides);
   renderSettings(); refresh();
 });
 
-function renderSummary() {
-  const S = SIM;
-  document.getElementById('kmPerPct').textContent = `${fmt1(S.kmPerPct)} กม.`;
-  document.getElementById('rangeAtCap').textContent = `ชาร์จถึง ${settings.cap}% ลงถึง ${settings.min}% วิ่งได้ ~${Math.round((settings.cap - settings.min) * S.kmPerPct)} กม.`;
-  document.getElementById('cardKm').textContent = `ระยะทางรวม ~${Math.round(S.totalKm)} กม.`;
-  document.getElementById('cardCar').textContent = `ชาร์จ ${S.chargeCount} ครั้ง · สูงสุด ${settings.cap}% · ${settings.use} kWh/100 กม.`;
-
-  const a = document.getElementById('tripAlert');
-  const lo = S.lowest;
-  if (lo.soc < settings.min) {
-    a.className = 'mt-5 rounded-xl px-4 py-3 text-sm font-display flex items-start gap-2 bg-[#FBE1E0] text-[#8E1F1B]';
-    a.innerHTML = `<i data-lucide="triangle-alert" class="w-5 h-5 shrink-0"></i><span>แบตจะเหลือ ${Math.round(lo.soc)}% ตอนถึง "${esc(lo.stop.name)}" (${lo.day.short}) ต่ำกว่าขั้นต่ำ ${settings.min}% ลองเพิ่มค่าชาร์จสูงสุด หรือปรับชาร์จเฉพาะจุดก่อนหน้า</span>`;
-  } else {
-    a.className = 'mt-5 rounded-xl px-4 py-3 text-sm font-display flex items-start gap-2 bg-volt-100 text-[#1D6E4B]';
-    a.innerHTML = `<i data-lucide="shield-check" class="w-5 h-5 shrink-0"></i><span>ปลอดภัยตลอดทริป แบตต่ำสุด ${Math.round(lo.soc)}% ตอนถึง "${esc(lo.stop.name)}" (${lo.day.short}) · ชาร์จรวม ${Math.round(S.kwhCharged)} kWh ≈ ${fmtTHB(S.cost)} · ถึงบ้านเหลือ ${Math.round(S.end)}%</span>`;
-  }
-
-  document.getElementById('rules').innerHTML = [
-    `ชาร์จสูงสุด ${settings.cap}% ทุกจุด (ปรับเฉพาะจุดได้ในการ์ดชาร์จ)`,
-    `อัตรากินไฟ ${settings.use} kWh/100 กม. ได้ 1% ต่อ ~${fmt1(SIM.kmPerPct)} กม.`,
-    `แบตเหลือ ~${settings.min + 15}% บนทล.21 ให้แวะชาร์จจุดที่ใกล้ที่สุดได้เลย`,
-    'ขึ้นภูทับเบิก (ไต่ ~1,450 ม.) คิดพลังงานเพิ่ม ~8 kWh',
-    'ขาลงเขาเปิด regen สูงสุด / one-pedal ได้ไฟคืน',
-    'เช้าบนเขาอากาศเย็น เผื่อแบตเพิ่ม 3–5%'
-  ].map(t => `<li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 mt-1 shrink-0 text-dawn"></i>${t}</li>`).join('');
-}
-
-/* ---------------- TRIP CHART ---------------- */
+/* ================= CHART ================= */
 function renderChart() {
-  const el = document.getElementById('battChart');
+  const el = $('battChart');
   const W = Math.max(300, el.clientWidth || 600), H = 170, padL = 34, padR = 10, padT = 10, padB = 24;
   const maxKm = SIM.totalKm || 1;
   const x = km => padL + km / maxKm * (W - padL - padR);
-  const y = p => padT + (100 - p) / 100 * (H - padT - padB);
+  const y = p => padT + (100 - Math.max(0, Math.min(100, p))) / 100 * (H - padT - padB);
   let path = '', bars = '';
   SIM.points.forEach((p, i) => {
     path += (i === 0 ? 'M' : 'L') + x(p.km).toFixed(1) + ',' + y(p.arrive).toFixed(1);
     if (p.depart !== p.arrive) {
       path += 'L' + x(p.km).toFixed(1) + ',' + y(p.depart).toFixed(1);
-      bars += `<rect x="${(x(p.km) - 3).toFixed(1)}" y="${y(p.depart).toFixed(1)}" width="6" height="${(y(p.arrive) - y(p.depart)).toFixed(1)}" rx="2" fill="#E39B32"/>`;
+      bars += `<rect x="${(x(p.km) - 3).toFixed(1)}" y="${y(p.depart).toFixed(1)}" width="6" height="${Math.max(1, y(p.arrive) - y(p.depart)).toFixed(1)}" rx="2" fill="#E39B32"/>`;
     }
   });
   const area = path + `L${x(maxKm).toFixed(1)},${y(0)}L${x(0)},${y(0)}Z`;
@@ -462,240 +617,391 @@ function renderChart() {
     <text x="${padL - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#1C2A2E" fill-opacity=".5">${v}%</text>`).join('');
   const minLine = `<line x1="${padL}" x2="${W - padR}" y1="${y(settings.min)}" y2="${y(settings.min)}" stroke="#C9302C" stroke-dasharray="4 4" stroke-opacity=".7"/>
     <text x="${W - padR}" y="${y(settings.min) - 4}" text-anchor="end" font-size="11" fill="#C9302C">ขั้นต่ำ ${settings.min}%</text>`;
-  const dayMarks = SIM.points.filter(p => p.first && p.day > 0).map(p => `<line x1="${x(p.km)}" x2="${x(p.km)}" y1="${padT}" y2="${y(0)}" stroke="#123B47" stroke-opacity=".18" stroke-dasharray="2 3"/>`).join('');
-  const dayLabels = DAYS.map((d, di) => {
-    const pts = SIM.points.filter(p => p.day === di);
+  const dayMarks = SIM.points.filter(p => p.firstOfDay && p.day > 0).map(p => `<line x1="${x(p.km)}" x2="${x(p.km)}" y1="${padT}" y2="${y(0)}" stroke="#123B47" stroke-opacity=".18" stroke-dasharray="2 3"/>`).join('');
+  const dayLabels = trip.days.map((d, di) => {
+    const pts = SIM.points.filter(p => p.day === di); if (!pts.length) return '';
     const mid = (pts[0].km + pts[pts.length - 1].km) / 2;
-    return `<text x="${x(mid)}" y="${H - 6}" text-anchor="middle" font-size="11" font-family="Prompt, sans-serif" fill="#123B47">${d.short}</text>`;
+    return `<text x="${x(mid)}" y="${H - 6}" text-anchor="middle" font-size="11" font-family="Prompt, sans-serif" fill="#123B47">วันที่ ${di + 1}</text>`;
   }).join('');
-  const lo = SIM.lowest, loPt = SIM.points.find((p, i) => i > 0 && p.arrive === lo.soc);
+  const lo = SIM.lowest, loPt = SIM.points.find(p => p.idx > 0 && p.arrive === lo.soc);
   const loDot = loPt ? `<circle cx="${x(loPt.km)}" cy="${y(loPt.arrive)}" r="4.5" fill="${battColor(lo.soc)}" stroke="#fff" stroke-width="2"/>
-    <text x="${Math.min(W - padR - 40, Math.max(padL + 40, x(loPt.km)))}" y="${y(loPt.arrive) + 18}" text-anchor="middle" font-size="11" font-weight="600" fill="${battColor(lo.soc)}">ต่ำสุด ${Math.round(lo.soc)}%</text>` : '';
+    <text x="${Math.min(W - padR - 40, Math.max(padL + 40, x(loPt.km)))}" y="${Math.min(H - padB - 2, y(loPt.arrive) + 18)}" text-anchor="middle" font-size="11" font-weight="600" fill="${battColor(lo.soc)}">ต่ำสุด ${Math.round(lo.soc)}%</text>` : '';
   el.innerHTML = `<svg width="100%" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟแบตตลอดทริป">
-    ${grid}${dayMarks}
-    <path d="${area}" fill="#2F9E6E" fill-opacity=".10"/>
-    <path d="${path}" fill="none" stroke="#2F9E6E" stroke-width="2.5" stroke-linejoin="round"/>
-    ${bars}${minLine}${loDot}${dayLabels}</svg>`;
+    ${grid}${dayMarks}<path d="${area}" fill="#2F9E6E" fill-opacity=".10"/>
+    <path d="${path}" fill="none" stroke="#2F9E6E" stroke-width="2.5" stroke-linejoin="round"/>${bars}${minLine}${loDot}${dayLabels}</svg>`;
 }
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(renderChart, 120); });
 
-/* ---------------- DATES ---------------- */
-const dateInput = document.getElementById('startDate');
-function dayDate(i) {
-  const v = dateInput.value; if (!v) return null;
-  const d = new Date(v + 'T00:00:00'); d.setDate(d.getDate() + i); return d;
-}
-const thDate = (d, opts) => d.toLocaleDateString('th-TH', opts || { weekday: 'short', day: 'numeric', month: 'short' });
+/* ================= DATES ================= */
+const dateInput = $('startDate');
+function dayDate(i) { const v = dateInput.value; if (!v) return null; const d = new Date(v + 'T00:00:00'); d.setDate(d.getDate() + i); return d; }
+const thDate = (d, opts) => d.toLocaleDateString('th-TH', opts);
 function renderDateRange() {
-  const el = document.getElementById('dateRange');
-  const a = dayDate(0), b = dayDate(2);
-  el.textContent = a ? `${thDate(a, { day: 'numeric', month: 'short' })} – ${thDate(b, { day: 'numeric', month: 'short', year: 'numeric' })}` : 'เลือกวันออกเดินทาง แล้วแต่ละวันจะขึ้นวันที่ให้';
+  const a = dayDate(0), b = dayDate(trip.days.length - 1);
+  $('dateRange').textContent = a ? `${thDate(a, { day: 'numeric', month: 'short' })} – ${thDate(b, { day: 'numeric', month: 'short', year: 'numeric' })}` : 'เลือกวันออกเดินทาง แล้วแต่ละวันจะขึ้นวันที่ให้';
 }
 dateInput.value = store.get('trip.start', '');
 dateInput.addEventListener('change', () => { store.set('trip.start', dateInput.value); renderDateRange(); renderTabs(); renderDay(); });
 
-/* ---------------- TABS + DAY ---------------- */
-let current = store.get('trip.day', 0);
-if (location.hash) { const i = DAYS.findIndex(d => d.id === location.hash.slice(1)); if (i >= 0) current = i; }
-
+/* ================= TABS ================= */
 function renderTabs() {
-  const wrap = document.getElementById('dayTabs');
-  const dayBtns = DAYS.map((d, i) => {
+  const wrap = $('dayTabs');
+  const btns = trip.days.map((d, i) => {
     const on = i === current, dt = dayDate(i);
-    return `<button role="tab" type="button" aria-selected="${on}" data-i="${i}"
-      class="shrink-0 rounded-full px-4 py-2 font-display text-sm transition border
-      ${on ? 'bg-pine text-white border-pine shadow-sm' : 'bg-white text-pine border-pine/15 hover:border-pine/40'}">
-      ${d.short}${dt ? `<span class="${on ? 'text-white/70' : 'text-ink/50'} ml-1 tnum">· ${thDate(dt, { day: 'numeric', month: 'short' })}</span>` : ''}
-    </button>`;
+    return `<button role="tab" type="button" aria-selected="${on}" data-i="${i}" class="shrink-0 rounded-full px-4 py-2 font-display text-sm transition border ${on ? 'bg-pine text-white border-pine shadow-sm' : 'bg-white text-pine border-pine/15 hover:border-pine/40'}">
+      วันที่ ${i + 1}${dt ? `<span class="${on ? 'text-white/70' : 'text-ink/50'} ml-1 tnum">· ${thDate(dt, { day: 'numeric', month: 'short' })}</span>` : ''}</button>`;
   }).join('');
+  const add = mode === 'edit' ? `<button type="button" id="addDay" class="shrink-0 inline-flex items-center gap-1 rounded-full px-4 py-2 font-display text-sm border-2 border-dashed border-dawn text-[#9A5B05] hover:bg-dawn-100"><i data-lucide="plus" class="w-4 h-4"></i>เพิ่มวัน</button>` : '';
   const link = (href, icon, label) => `<a href="${href}" class="shrink-0 inline-flex items-center gap-1 rounded-full px-4 py-2 font-display text-sm bg-white text-pine border border-pine/15 hover:border-pine/40"><i data-lucide="${icon}" class="w-4 h-4"></i>${label}</a>`;
-  wrap.innerHTML = dayBtns + `<span class="shrink-0 w-px bg-pine/15 my-1" aria-hidden="true"></span>` +
-    link('#battery', 'battery-charging', 'ตั้งค่าแบต') + link('#budget', 'wallet', 'งบ') + link('#checklist', 'list-checks', 'เช็คลิสต์');
+  wrap.innerHTML = btns + add + `<span class="shrink-0 w-px bg-pine/15 my-1" aria-hidden="true"></span>` + link('#battery', 'battery-charging', 'แบต') + link('#budget', 'wallet', 'งบ') + link('#checklist', 'list-checks', 'เช็คลิสต์');
   wrap.querySelectorAll('[role=tab]').forEach(b => b.addEventListener('click', () => {
-    current = +b.dataset.i; store.set('trip.day', current);
-    try { history.replaceState(null, '', '#' + DAYS[current].id); } catch (e) {}
-    renderTabs(); renderDay();
-    document.getElementById('itinerary').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    current = +b.dataset.i; store.set('trip.day', current); renderTabs(); renderDay();
+    $('itinerary').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   }));
+  const ad = $('addDay');
+  if (ad) ad.addEventListener('click', () => {
+    const last = trip.days[trip.days.length - 1], lastStop = last && last.stops.slice(-1)[0];
+    const start = lastStop ? Object.assign(clone(lastStop), { id: uid(), tag: 'depart', time: '08:00', km: 0, extra: 0, dur: null, note: '' }) : newStop('depart');
+    start.stay = 0; trip.days.push({ id: uid(), title: `วันที่ ${trip.days.length + 1}`, summary: '', start: '08:00', stops: [start] });
+    current = trip.days.length - 1; saveTrip(); refresh(); renderTabs(); renderDateRange();
+  });
+  $('modeBtn').innerHTML = mode === 'edit' ? '<i data-lucide="eye" class="w-4 h-4"></i>ดูแพลน' : '<i data-lucide="pencil" class="w-4 h-4"></i>ออกแบบทริป';
   icons();
 }
+$('modeBtn').addEventListener('click', () => {
+  mode = mode === 'edit' ? 'view' : 'edit';
+  $('editBar').classList.toggle('hidden', mode !== 'edit');
+  renderTabs(); renderDay();
+  if (mode === 'edit') $('editBar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 
-function chargeControl(s) {
-  const c = s.calc, isOverride = overrides[s.key] != null;
-  const info = c.added > 0
-    ? `เติม ${fmt1(c.added)} kWh ≈ ${fmtTHB(c.added * settings.price)}`
+/* ================= DAY RENDER ================= */
+function mapsLink(st) {
+  if (st.link && /^https?:\/\//.test(st.link)) return st.link;
+  if (hasLL(st) && st.src === 'link') return `https://www.google.com/maps/search/?api=1&query=${st.lat},${st.lng}`;
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(st.addr || st.name);
+}
+function dayRouteLink(di) {
+  const d = trip.days[di]; if (!d.stops.length) return '#';
+  const prev = di > 0 ? trip.days[di - 1].stops.slice(-1)[0] : null;
+  const chain = (prev && d.stops[0] && d.stops[0].name !== prev.name) ? [prev, ...d.stops] : d.stops;
+  const q = st => hasLL(st) && st.src === 'link' ? `${st.lat},${st.lng}` : (st.addr || st.name);
+  const o = chain[0], dst = chain[chain.length - 1], way = chain.slice(1, -1).slice(0, 9);
+  return `https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${encodeURIComponent(q(o))}&destination=${encodeURIComponent(q(dst))}` + (way.length ? `&waypoints=${encodeURIComponent(way.map(q).join('|'))}` : '');
+}
+function legLine(st, si, di) {
+  if (di === 0 && si === 0) return '';
+  const c = st.calc || {}, src = { route: 'เส้นทางจริง', line: 'ประมาณจากเส้นตรง', est: 'ประมาณการ', manual: 'ใส่เอง' }[st.kmSrc] || '';
+  const ex = +st.extra ? (st.extra > 0 ? ` (ขึ้นเขา +${fmt1(st.extra)})` : ` (ลงเขาได้คืน ${fmt1(st.extra)})`) : '';
+  return `<p class="text-xs text-ink/50 tnum flex flex-wrap items-center gap-x-1"><i data-lucide="move-down" class="w-3.5 h-3.5"></i>${fmt1(+st.km || 0)} กม. · ขับ ~${fmtDur(c.driveMin)}${st.driveOverride != null ? ' (กำหนดเอง)' : ''} · ใช้ ${fmt1(c.legKwh || 0)} kWh${ex}<span class="text-ink/35">· ${src}</span></p>`;
+}
+function chargeInfo(c) {
+  return c.added > 0
+    ? `เติม ${fmt1(c.added)} kWh · ~${Math.round(c.chargeMin)} นาที (${c.kw} kW) · ≈ ${fmtTHB(c.added * settings.price)}${c.waitByCharge ? ' · รอชาร์จนานกว่าเวลาแวะ' : ''}`
     : `แบตถึงจุดนี้ ${Math.round(c.arrive)}% สูงกว่าเป้า ไม่ต้องชาร์จ`;
-  return `
-    <div class="mt-3 rounded-xl bg-dawn-100/70 px-3 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
-      <label for="ct-${s.key}" class="text-sm font-display text-[#7A4705]">ชาร์จถึง</label>
-      <div class="flex items-center rounded-lg bg-white border border-dawn/40 overflow-hidden">
-        <button type="button" class="ct-step px-2.5 py-1 text-[#7A4705] hover:bg-dawn-100" data-k="${s.key}" data-d="-5" aria-label="ลด 5%">−</button>
-        <input id="ct-${s.key}" data-k="${s.key}" type="number" min="${Math.ceil(Math.max(0, c.arrive))}" max="100" step="1" value="${Math.round(c.target)}"
-               class="ct-input w-14 text-center font-display font-semibold tnum outline-none py-1">
-        <button type="button" class="ct-step px-2.5 py-1 text-[#7A4705] hover:bg-dawn-100" data-k="${s.key}" data-d="5" aria-label="เพิ่ม 5%">+</button>
+}
+function chargeControl(st) {
+  const c = st.calc || {}, isOv = overrides[st.id] != null;
+  const info = chargeInfo(c);
+  return `<div class="mt-3 rounded-xl bg-dawn-100/70 px-3 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
+    <label for="ct-${st.id}" class="text-sm font-display text-[#7A4705]">ชาร์จถึง</label>
+    <div class="flex items-center rounded-lg bg-white border border-dawn/40 overflow-hidden">
+      <button type="button" class="px-2.5 py-1 text-[#7A4705] hover:bg-dawn-100" data-act="ct-step" data-id="${st.id}" data-d="-5" aria-label="ลด 5%">−</button>
+      <input id="ct-${st.id}" data-act="ct-input" data-id="${st.id}" type="number" min="0" max="100" step="1" value="${Math.round(c.target ?? settings.cap)}" class="w-14 text-center font-display font-semibold tnum outline-none py-1">
+      <button type="button" class="px-2.5 py-1 text-[#7A4705] hover:bg-dawn-100" data-act="ct-step" data-id="${st.id}" data-d="5" aria-label="เพิ่ม 5%">+</button>
+    </div><span class="text-sm text-[#7A4705]">%</span>
+    ${isOv ? `<button type="button" class="text-xs underline underline-offset-2 text-[#7A4705]/80" data-act="ct-clear" data-id="${st.id}">ใช้ค่ารวม ${settings.cap}%</button>` : `<span class="text-xs text-[#7A4705]/70">ค่ารวม</span>`}
+    <span class="hidden sm:inline w-px h-5 bg-dawn/40" aria-hidden="true"></span>
+    <label for="kw-${st.id}" class="text-sm font-display text-[#7A4705]">ตู้</label>
+    <select id="kw-${st.id}" data-act="kw" data-id="${st.id}" class="rounded-lg bg-white border border-dawn/40 px-2 py-1 font-display font-semibold tnum text-[#7A4705]">
+      <option value="" ${!st.kw ? 'selected' : ''}>ค่ารวม ${settings.kw} kW</option>
+      ${[22, 30, 50, 60, 80, 100, 120, 150, 180, 240, 300, 360].map(k => `<option value="${k}" ${+st.kw === k ? 'selected' : ''}>${k} kW</option>`).join('')}
+    </select>
+    <span class="w-full sm:w-auto sm:ml-auto text-xs text-[#7A4705] tnum" data-chinfo="${st.id}">${info}</span>
+  </div>`;
+}
+
+function viewCard(st, si, di) {
+  const t = TAGS[st.tag] || TAGS.sight, c = st.calc || {};
+  return `<li class="relative pl-14">
+    <span class="absolute left-0 top-1 w-10 h-10 rounded-full grid place-items-center ring-4 ring-mist ${t.cls}"><i data-lucide="${t.icon}" class="w-5 h-5"></i></span>
+    ${legLine(st, si, di)}
+    <article class="${si || di ? 'mt-1.5 ' : ''}rounded-2xl bg-white p-4 sm:p-5 shadow-sm ${st.tag === 'charge' ? 'border-l-4 border-dawn' : ''} ${c.arrive < settings.min ? 'ring-2 ring-[#C9302C]/50' : ''}">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span class="font-display text-sm font-semibold text-pine tnum" data-eta="${st.id}">${timeLabel(st, si, trip.days[di])}</span>
+        <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-display ${t.cls}"><i data-lucide="${t.icon}" class="w-3.5 h-3.5"></i>${t.label}</span>
+        <span class="ml-auto" data-batt="${st.id}">${battPill(st)}</span>
       </div>
-      <span class="text-sm text-[#7A4705]">%</span>
-      ${isOverride ? `<button type="button" class="ct-clear text-xs underline underline-offset-2 text-[#7A4705]/80" data-k="${s.key}">ใช้ค่ารวม ${settings.cap}%</button>` : `<span class="text-xs text-[#7A4705]/70">ค่ารวม</span>`}
-      <span class="w-full sm:w-auto sm:ml-auto text-xs text-[#7A4705] tnum">${info}</span>
-    </div>`;
+      <h3 class="mt-2 text-lg font-semibold leading-snug">${esc(st.name) || 'จุดแวะใหม่'}</h3>
+      ${st.note ? `<p class="mt-1 text-sm sm:text-[15px] text-ink/75 leading-relaxed">${esc(st.note)}</p>` : ''}
+      ${st.tag === 'charge' ? chargeControl(st) : ''}
+      ${st.addr ? `<p class="mt-2 text-xs text-ink/45 leading-relaxed break-words">${esc(st.addr)}${st.elev != null ? ` · สูง ${st.elev.toLocaleString('th-TH')} ม.` : ''}</p>` : ''}
+      <a href="${esc(mapsLink(st))}" target="_blank" rel="noopener" class="mt-3 inline-flex items-center gap-2 rounded-xl bg-pine text-white text-sm font-display px-3.5 py-2 hover:bg-pine-600 active:scale-[.98] transition"><i data-lucide="map-pin" class="w-4 h-4"></i> ดูแผนที่ (Google Maps)</a>
+    </article></li>`;
+}
+
+function editCard(st, si, di) {
+  const t = TAGS[st.tag] || TAGS.sight, n = trip.days[di].stops.length;
+  const srcBadge = hasLL(st)
+    ? `<a class="underline underline-offset-2" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${st.lat},${st.lng}">${{ link: 'พิกัดจากลิงก์', search: 'พิกัดจากการค้นหา', area: 'พิกัดระดับอำเภอ (ประมาณ)' }[st.src] || 'มีพิกัด'} · ตรวจตำแหน่ง</a>`
+    : (isShortLink(st.link) ? '<span class="text-[#A33B20]">ลิงก์ย่ออ่านพิกัดไม่ได้ จะค้นหาจากชื่อ/ที่อยู่แทน</span>' : '<span>ยังไม่มีพิกัด กด "คำนวณ" เพื่อค้นหา</span>');
+  const firstOfTrip = di === 0 && si === 0;
+  return `<li class="relative pl-14" data-stop="${st.id}">
+    <span class="absolute left-0 top-1 w-10 h-10 rounded-full grid place-items-center ring-4 ring-mist ${t.cls}"><i data-lucide="${t.icon}" class="w-5 h-5"></i></span>
+    <article class="rounded-2xl bg-white p-4 sm:p-5 shadow-sm border border-dawn/30">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-display text-xs text-ink/50">จุดที่ ${si + 1}</span>
+        <span class="ml-auto" data-batt="${st.id}">${battPill(st)}</span>
+        <div class="flex items-center gap-1">
+          <button type="button" data-act="up" data-id="${st.id}" ${si === 0 ? 'disabled' : ''} class="p-1.5 rounded-lg hover:bg-mist disabled:opacity-30" aria-label="เลื่อนขึ้น"><i data-lucide="arrow-up" class="w-4 h-4"></i></button>
+          <button type="button" data-act="down" data-id="${st.id}" ${si === n - 1 ? 'disabled' : ''} class="p-1.5 rounded-lg hover:bg-mist disabled:opacity-30" aria-label="เลื่อนลง"><i data-lucide="arrow-down" class="w-4 h-4"></i></button>
+          <button type="button" data-act="del" data-id="${st.id}" class="p-1.5 rounded-lg text-[#A33B20] hover:bg-[#FDE4DD]" aria-label="ลบจุดนี้"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+      <div class="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div>${si === 0
+          ? `<span class="flabel">เวลา</span><p class="text-sm text-ink/60 py-2 tnum">ออก ${toHHMM((st.calc || {}).etd)} (ตั้งที่ "เวลาออกเดินทาง")</p>`
+          : `<label class="flabel" for="f-stay-${st.id}">เวลาแวะ (นาที)</label><input id="f-stay-${st.id}" type="number" min="0" step="5" class="field tnum" data-f="stay" data-id="${st.id}" value="${+st.stay || 0}">`}</div>
+        <div><label class="flabel" for="f-tag-${st.id}">ประเภท</label>
+          <select id="f-tag-${st.id}" class="field" data-f="tag" data-id="${st.id}">${Object.entries(TAGS).map(([k, v]) => `<option value="${k}" ${k === st.tag ? 'selected' : ''}>${v.label}</option>`).join('')}</select></div>
+        <div class="col-span-2"><label class="flabel" for="f-name-${st.id}">ชื่อสถานที่</label><input id="f-name-${st.id}" class="field font-display" data-f="name" data-id="${st.id}" value="${esc(st.name)}" placeholder="เช่น ปั๊มบางจากหล่มสัก"></div>
+        <div class="col-span-2 sm:col-span-4"><label class="flabel" for="f-addr-${st.id}">ที่อยู่</label><textarea id="f-addr-${st.id}" rows="2" class="field" data-f="addr" data-id="${st.id}" placeholder="ที่อยู่เต็ม หรือ Plus Code">${esc(st.addr)}</textarea></div>
+        <div class="col-span-2 sm:col-span-4"><label class="flabel" for="f-link-${st.id}">ลิงก์ Google Maps หรือพิกัด (lat, lng)</label>
+          <input id="f-link-${st.id}" class="field" data-f="link" data-id="${st.id}" value="${esc(st.link)}" placeholder="https://www.google.com/maps/place/... หรือ 16.6494, 101.0175" inputmode="url">
+          <p class="mt-1 text-xs text-ink/55" data-src="${st.id}">${srcBadge}</p></div>
+        <div class="col-span-2 sm:col-span-4"><label class="flabel" for="f-note-${st.id}">รายละเอียด / เคล็ดลับ</label><textarea id="f-note-${st.id}" rows="2" class="field" data-f="note" data-id="${st.id}">${esc(st.note)}</textarea></div>
+        ${firstOfTrip ? '' : `
+        <div><label class="flabel" for="f-km-${st.id}">ระยะจากจุดก่อน (กม.)</label><input id="f-km-${st.id}" type="number" min="0" step="0.1" class="field tnum" data-f="km" data-id="${st.id}" value="${+st.km || 0}"></div>
+        <div><label class="flabel" for="f-extra-${st.id}">พลังงานขึ้น/ลงเขา (kWh)</label><input id="f-extra-${st.id}" type="number" step="0.1" class="field tnum" data-f="extra" data-id="${st.id}" value="${+st.extra || 0}"></div>
+        <div><label class="flabel" for="f-drive-${st.id}">เวลาขับ (นาที)</label><input id="f-drive-${st.id}" type="number" min="0" step="5" class="field tnum" data-f="drive" data-id="${st.id}" value="${st.driveOverride != null ? st.driveOverride : ''}" placeholder="อัตโนมัติ ${Math.round((+st.km || 0) / settings.speed * 60)}"></div>
+        <div class="col-span-2 sm:col-span-1 flex items-end"><p class="text-xs text-ink/50 leading-relaxed"><span data-eta="${st.id}" class="font-display text-pine">${timeLabel(st, si, trip.days[di])}</span> · ${st.elev != null ? `ความสูง ${st.elev.toLocaleString('th-TH')} ม. · ` : ''}เวลาขับเว้นว่าง = คิดจาก ${settings.speed} กม./ชม. · พลังงาน ค่าบวก = ขึ้นเขา ค่าลบ = ได้ไฟคืน</p></div>`}
+      </div>
+      ${st.tag === 'charge' ? chargeControl(st) : ''}
+    </article>
+    <div class="mt-2 flex justify-center">
+      <button type="button" data-act="add" data-id="${st.id}" class="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-display text-[#9A5B05] border border-dashed border-dawn hover:bg-dawn-100"><i data-lucide="plus" class="w-3.5 h-3.5"></i> เพิ่มจุดแวะถัดไป</button>
+    </div></li>`;
 }
 
 function renderDay() {
-  const d = DAYS[current], dt = dayDate(current);
-  const stops = d.stops.map((s, si) => {
-    const t = TAGS[s.tag], c = s.calc, isCharge = s.tag === 'charge';
-    const leg = si > 0 ? `<p class="text-xs text-ink/50 tnum flex items-center gap-1"><i data-lucide="move-down" class="w-3.5 h-3.5"></i>${c.legKm} กม. จากจุดก่อนหน้า · ใช้ ${fmt1(c.legKwh)} kWh${s.extra > 0 ? ` (รวมไต่เขา +${s.extra})` : s.extra < 0 ? ` (ได้คืนขาลง ${s.extra})` : ''}</p>` : '';
-    return `
-    <li class="relative pl-14">
-      <span class="absolute left-0 top-1 w-10 h-10 rounded-full grid place-items-center ring-4 ring-mist ${t.cls}">
-        <i data-lucide="${t.icon}" class="w-5 h-5"></i>
-      </span>
-      ${leg}
-      <article class="${leg ? 'mt-1.5 ' : ''}rounded-2xl bg-white p-4 sm:p-5 shadow-sm ${isCharge ? 'border-l-4 border-dawn' : ''} ${c.arrive < settings.min ? 'ring-2 ring-[#C9302C]/50' : ''}">
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span class="font-display text-sm font-semibold text-pine tnum">${esc(s.time)}</span>
-          <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-display ${t.cls}">
-            <i data-lucide="${t.icon}" class="w-3.5 h-3.5"></i>${t.label}
-          </span>
-          <span class="ml-auto">${battPill(s)}</span>
-        </div>
-        <h3 class="mt-2 text-lg font-semibold leading-snug">${esc(s.name)}</h3>
-        <p class="mt-1 text-sm sm:text-[15px] text-ink/75 leading-relaxed">${esc(s.note)}</p>
-        ${isCharge ? chargeControl(s) : ''}
-        <p class="mt-2 text-xs text-ink/45 leading-relaxed break-words">${esc(s.addr)}</p>
-        <a href="${mapsUrl(s.addr)}" target="_blank" rel="noopener"
-           class="mt-3 inline-flex items-center gap-2 rounded-xl bg-pine text-white text-sm font-display px-3.5 py-2 hover:bg-pine-600 active:scale-[.98] transition">
-          <i data-lucide="map-pin" class="w-4 h-4"></i> ดูแผนที่ (Google Maps)
-        </a>
-      </article>
-    </li>`;
-  }).join('');
-
-  const last = d.stops[d.stops.length - 1].calc;
-  document.getElementById('dayPanel').innerHTML = `
-    <div class="day-panel">
-      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
-        <div>
-          <p class="font-display text-sm text-dawn font-semibold">${d.short}${dt ? ' · ' + thDate(dt, { weekday: 'long', day: 'numeric', month: 'long' }) : ''}</p>
-          <h2 class="text-2xl sm:text-3xl font-semibold mt-1">${d.title}</h2>
-          <p class="text-ink/70 mt-1">${d.summary}</p>
-        </div>
-        <a href="${d.route}" target="_blank" rel="noopener"
-           class="self-start sm:self-auto inline-flex items-center gap-2 rounded-xl border-2 border-pine text-pine font-display text-sm px-4 py-2 hover:bg-pine hover:text-white transition">
-          <i data-lucide="route" class="w-4 h-4"></i> เส้นทางทั้งวัน
-        </a>
+  const di = current, d = trip.days[di]; if (!d) return;
+  const dt = dayDate(di), c = d.calc || { km: 0, used: 0, charges: 0, dur: 0 };
+  const last = d.stops.length ? d.stops[d.stops.length - 1].calc : null;
+  const edit = mode === 'edit';
+  const head = edit ? `
+    <div class="grid sm:grid-cols-2 gap-3">
+      <div><label class="flabel" for="d-title">ชื่อวัน</label><input id="d-title" class="field font-display text-lg" data-day="title" value="${esc(d.title)}"></div>
+      <div><label class="flabel" for="d-summary">สรุปวันนี้</label><input id="d-summary" class="field" data-day="summary" value="${esc(d.summary)}"></div>
+      <div><label class="flabel" for="d-start">เวลาออกเดินทาง</label><input id="d-start" type="time" class="field tnum" data-day="start" value="${esc(d.start || '08:00')}"></div>
+    </div>
+    <div class="mt-3 flex flex-wrap gap-2">
+      <button type="button" data-calc data-act="calc-day" class="inline-flex items-center gap-2 rounded-xl bg-pine text-white font-display text-sm px-4 py-2 hover:bg-pine-600 disabled:opacity-50"><i data-lucide="route" class="w-4 h-4"></i> คำนวณระยะทางวันนี้</button>
+      ${trip.days.length > 1 ? `<button type="button" data-act="del-day" class="inline-flex items-center gap-2 rounded-xl text-[#A33B20] font-display text-sm px-4 py-2 hover:bg-[#FDE4DD]"><i data-lucide="trash-2" class="w-4 h-4"></i> ลบวันนี้</button>` : ''}
+    </div>` : `
+    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+      <div>
+        <p class="font-display text-sm text-dawn font-semibold">วันที่ ${di + 1}${dt ? ' · ' + thDate(dt, { weekday: 'long', day: 'numeric', month: 'long' }) : ''}</p>
+        <h2 class="text-2xl sm:text-3xl font-semibold mt-1">${esc(d.title)}</h2>
+        ${d.summary ? `<p class="text-ink/70 mt-1">${esc(d.summary)}</p>` : ''}
+        <label for="d-start-v" class="mt-3 inline-flex items-center gap-2 rounded-xl bg-white border border-pine/15 px-3 py-1.5 shadow-sm">
+          <i data-lucide="clock" class="w-4 h-4 text-pine"></i><span class="text-sm font-display">ออกเดินทาง</span>
+          <input id="d-start-v" type="time" data-day="start" value="${esc(d.start || '08:00')}" class="font-display font-semibold text-pine tnum bg-transparent outline-none">
+        </label>
       </div>
-      <dl class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
-        <div class="rounded-xl bg-white px-3 py-2.5"><dt class="text-xs text-ink/55">ระยะทาง</dt><dd class="font-display font-semibold tnum">~${Math.round(d.calc.km)} กม.</dd></div>
-        <div class="rounded-xl bg-white px-3 py-2.5"><dt class="text-xs text-ink/55">เวลาขับ</dt><dd class="font-display font-semibold tnum">${d.drive}</dd></div>
-        <div class="rounded-xl bg-white px-3 py-2.5"><dt class="text-xs text-ink/55">ใช้ไฟ / ชาร์จ</dt><dd class="font-display font-semibold tnum">${fmt1(d.calc.used)} kWh · ${d.calc.charges} ครั้ง</dd></div>
-        <div class="rounded-xl bg-white px-3 py-2.5"><dt class="text-xs text-ink/55">แบตจบวัน</dt><dd class="font-display font-semibold tnum" style="color:${battColor(last.depart)}">${Math.round(last.depart)}%</dd></div>
-      </dl>
-      <ol class="relative timeline-line mt-6 space-y-4">${stops}</ol>
+      <a href="${esc(dayRouteLink(di))}" target="_blank" rel="noopener" class="self-start sm:self-auto inline-flex items-center gap-2 rounded-xl border-2 border-pine text-pine font-display text-sm px-4 py-2 hover:bg-pine hover:text-white transition"><i data-lucide="route" class="w-4 h-4"></i> เส้นทางทั้งวัน</a>
     </div>`;
-
-  const panel = document.getElementById('dayPanel');
-  const setOverride = (k, v) => {
-    v = Math.max(0, Math.min(100, Math.round(v)));
-    if (v === settings.cap) delete overrides[k]; else overrides[k] = v;
-    store.set('trip.chargeTo', overrides); refresh();
-  };
-  panel.querySelectorAll('.ct-step').forEach(b => b.addEventListener('click', () => {
-    const k = b.dataset.k; setOverride(k, (overrides[k] ?? settings.cap) + (+b.dataset.d));
-  }));
-  panel.querySelectorAll('.ct-input').forEach(inp => inp.addEventListener('change', () => setOverride(inp.dataset.k, +inp.value || settings.cap)));
-  panel.querySelectorAll('.ct-clear').forEach(b => b.addEventListener('click', () => {
-    delete overrides[b.dataset.k]; store.set('trip.chargeTo', overrides); refresh();
-  }));
+  const stops = d.stops.map((st, si) => edit ? editCard(st, si, di) : viewCard(st, si, di)).join('');
+  $('dayPanel').innerHTML = `<div class="day-panel">${head}
+    <dl class="mt-4 grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-3" id="dayStats">${dayStats(d)}</dl>
+    <ol class="relative timeline-line mt-6 space-y-4">${stops}</ol>
+    ${edit ? `<div class="mt-4 pl-14"><button type="button" data-act="add-end" class="w-full rounded-2xl border-2 border-dashed border-dawn/70 text-[#9A5B05] font-display py-3 hover:bg-dawn-100 inline-flex items-center justify-center gap-2"><i data-lucide="map-pin-plus" class="w-5 h-5"></i> เพิ่มจุดแวะท้ายวัน</button></div>` : ''}
+  </div>`;
   icons();
 }
+function dayStats(d) {
+  const c = d.calc || { km: 0, used: 0, charges: 0, dur: 0 };
+  const last = d.stops.length ? d.stops[d.stops.length - 1].calc : null;
+  const tile = (k, v, sub) => `<div class="rounded-xl bg-white px-3 py-2.5"><dt class="text-xs text-ink/55">${k}</dt><dd class="font-display font-semibold tnum">${v}</dd>${sub ? `<dd class="text-[11px] text-ink/45 tnum">${sub}</dd>` : ''}</div>`;
+  return tile('ระยะทาง', `~${Math.round(c.km)} กม.`, `ใช้ไฟ ${fmt1(c.used)} kWh`)
+    + tile('เวลาขับ', `~${fmtDur(c.dur)}`, `เฉลี่ย ${settings.speed} กม./ชม.`)
+    + tile('เวลาชาร์จ', c.charges ? `~${fmtDur(c.chg)}` : '–', `${c.charges} ครั้ง`)
+    + tile('ถึงจุดสุดท้าย', c.end != null ? toHHMM(c.end) : '–', `ออก ${esc(d.start || '08:00')}`)
+    + 
+`<div class="rounded-xl bg-white px-3 py-2.5 col-span-2 sm:col-span-1"><dt class="text-xs text-ink/55">แบตจบวัน</dt><dd class="font-display font-semibold tnum" style="color:${last ? battColor(last.depart) : 'inherit'}">${last ? Math.round(last.depart) + '%' : '–'}</dd></div>`;
+}
+// light update without re-rendering forms (keeps focus while typing)
+function softUpdate() {
+  trip.days.forEach(d => d.stops.forEach(st => {
+    const el = document.querySelector(`[data-batt="${st.id}"]`); if (el) el.innerHTML = battPill(st);
+    document.querySelectorAll(`[data-eta="${st.id}"]`).forEach(e => { e.textContent = timeLabel(st, d.stops.indexOf(st), d); });
+    const ci = document.querySelector(`[data-chinfo="${st.id}"]`);
+    if (ci) ci.textContent = chargeInfo(st.calc);
+  }));
+  const ds = $('dayStats'); if (ds) ds.innerHTML = dayStats(trip.days[current]);
+}
 
-/* ---------------- BUDGET ---------------- */
+/* ================= EDIT EVENTS (delegated) ================= */
+const findStop = id => { for (const d of trip.days) { const i = d.stops.findIndex(x => x.id === id); if (i >= 0) return { d, i, st: d.stops[i] }; } return {}; };
+$('dayPanel').addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.day) {
+    trip.days[current][el.dataset.day] = el.value; saveTrip();
+    if (el.dataset.day === 'start') { SIM = simulate(); softUpdate(); } else renderSummary();
+    return;
+  }
+  if (!el.dataset.f) return;
+  const { st } = findStop(el.dataset.id); if (!st) return;
+  const f = el.dataset.f;
+  if (f === 'stay') st.stay = Math.max(0, +el.value || 0);
+  else if (f === 'drive') st.driveOverride = el.value === '' ? null : Math.max(0, +el.value || 0);
+  else if (f === 'km' || f === 'extra') { st[f] = +el.value || 0; if (f === 'km') { st.kmSrc = 'manual'; st.dur = null; } }
+  else st[f] = el.value;
+  if (f === 'link') {
+    const p = parseCoords(el.value);
+    if (p) Object.assign(st, p, { src: 'link' }); else if (st.src === 'link') Object.assign(st, { lat: null, lng: null, src: '' });
+    const sb = document.querySelector(`[data-src="${st.id}"]`);
+    if (sb) sb.innerHTML = p ? `<span class="text-volt">อ่านพิกัดได้ ${p.lat.toFixed(5)}, ${p.lng.toFixed(5)} · กด "คำนวณระยะทาง" เพื่ออัปเดตระยะ</span>` : (isShortLink(el.value) ? '<span class="text-[#A33B20]">ลิงก์ย่ออ่านพิกัดไม่ได้ ให้เปิดลิงก์แล้วคัดลอก URL เต็ม หรือพิกัดแทน</span>' : '<span>ยังไม่มีพิกัด</span>');
+  }
+  if (f === 'addr' || f === 'name') { if (st.src === 'search' || st.src === 'area') Object.assign(st, { lat: null, lng: null, src: '' }); }
+  saveTrip();
+  if (f === 'km' || f === 'extra' || f === 'stay' || f === 'drive') { SIM = simulate(); renderSummary(); renderChart(); softUpdate(); updateTotals(); }
+  if (f === 'name') renderSummary();
+});
+$('dayPanel').addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.f === 'tag') { const { st } = findStop(el.dataset.id); st.tag = el.value; saveTrip(); refresh(); }
+  if (el.dataset.act === 'ct-input') setOverride(el.dataset.id, +el.value || settings.cap);
+  if (el.dataset.act === 'kw') { const { st } = findStop(el.dataset.id); st.kw = el.value ? +el.value : null; saveTrip(); refresh(); }
+});
+$('dayPanel').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  // dropdowns and number boxes are handled on 'change'; a click on them must not re-render the card
+  if (b.tagName === 'SELECT' || b.tagName === 'INPUT' || b.tagName === 'OPTION') return;
+  const act = b.dataset.act, id = b.dataset.id, d = trip.days[current];
+  const KNOWN = ['ct-step', 'ct-clear', 'calc-day', 'del-day', 'add-end', 'up', 'down', 'del', 'add'];
+  if (!KNOWN.includes(act)) return;
+  if (act === 'ct-step') { setOverride(id, (overrides[id] ?? settings.cap) + (+b.dataset.d)); return; }
+  if (act === 'ct-clear') { delete overrides[id]; store.set('trip.chargeTo2', overrides); refresh(); return; }
+  if (act === 'calc-day') { runCalc([current]); return; }
+  if (act === 'del-day') {
+    if (!confirm(`ลบวันที่ ${current + 1} ทั้งวัน?`)) return;
+    trip.days.splice(current, 1); current = Math.max(0, current - 1); saveTrip(); renderTabs(); renderDateRange(); refresh(); return;
+  }
+  if (act === 'add-end') { d.stops.push(newStop()); saveTrip(); refresh(); focusLast(); return; }
+  const { i } = findStop(id); if (i == null) return;
+  if (act === 'up' && i > 0) { [d.stops[i - 1], d.stops[i]] = [d.stops[i], d.stops[i - 1]]; markMoved(d, i - 1); }
+  if (act === 'down' && i < d.stops.length - 1) { [d.stops[i + 1], d.stops[i]] = [d.stops[i], d.stops[i + 1]]; markMoved(d, i); }
+  if (act === 'del') { if (!confirm('ลบจุดแวะนี้?')) return; d.stops.splice(i, 1); }
+  if (act === 'add') { d.stops.splice(i + 1, 0, newStop()); saveTrip(); refresh(); const ns = d.stops[i + 1]; setTimeout(() => { const f = $('f-name-' + ns.id); if (f) f.focus(); }, 30); return; }
+  saveTrip(); refresh();
+});
+function markMoved(d, from) {
+  // order changed: legs around the moved stops are stale until recalculated
+  for (let k = from; k <= Math.min(d.stops.length - 1, from + 2); k++) if (d.stops[k].kmSrc === 'route') d.stops[k].kmSrc = 'est';
+  setStatus('ลำดับเปลี่ยน กด "คำนวณระยะทางวันนี้" เพื่ออัปเดตระยะทาง');
+}
+function focusLast() { const d = trip.days[current], st = d.stops[d.stops.length - 1]; setTimeout(() => { const f = $('f-name-' + st.id); if (f) f.focus(); }, 30); }
+function setOverride(id, v) {
+  v = Math.max(0, Math.min(100, Math.round(v)));
+  if (v === settings.cap) delete overrides[id]; else overrides[id] = v;
+  store.set('trip.chargeTo2', overrides); refresh();
+}
+
+/* toolbar */
+$('tripTitle').addEventListener('input', e => { trip.title = e.target.value; saveTrip(); $('heroTitle').textContent = trip.title; });
+$('tripDesc').addEventListener('input', e => { trip.desc = e.target.value; saveTrip(); $('heroDesc').textContent = trip.desc; });
+$('calcAll').setAttribute('data-calc', '');
+$('calcAll').addEventListener('click', () => runCalc(trip.days.map((_, i) => i)));
+$('resetTrip').addEventListener('click', () => {
+  if (!confirm('กลับไปแพลนตั้งต้น? แพลนที่แก้ไว้จะหายไป (ถ้าต้องการเก็บ ให้บันทึกไฟล์แพลนก่อน)')) return;
+  trip = normalize(clone(DEFAULT_TRIP)); overrides = {}; store.set('trip.chargeTo2', overrides);
+  current = 0; saveTrip(); renderHero(); renderTabs(); renderDateRange(); refresh(); setStatus('');
+});
+$('exportBtn').addEventListener('click', () => {
+  const data = JSON.stringify({ app: 'ev-trip-planner', version: 2, trip, settings, overrides, start: dateInput.value }, null, 2);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+  a.download = (trip.title || 'trip').replace(/[\\/:*?"<>|]/g, '').slice(0, 60) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setStatus('บันทึกไฟล์แพลนแล้ว');
+});
+$('importFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    if (!j.trip || !Array.isArray(j.trip.days)) throw new Error('bad');
+    trip = normalize(j.trip); settings = Object.assign({}, SETTINGS_DEFAULT, j.settings || {}); overrides = j.overrides || {};
+    if (j.start) { dateInput.value = j.start; store.set('trip.start', j.start); }
+    store.set('trip.settings', settings); store.set('trip.chargeTo2', overrides); saveTrip();
+    current = 0; renderHero(); renderSettings(); renderTabs(); renderDateRange(); refresh();
+    setStatus(`เปิดแพลน "${esc(trip.title)}" แล้ว`);
+  } catch (err) { setStatus('เปิดไฟล์ไม่ได้ ไฟล์ต้องเป็นไฟล์แพลน .json ที่บันทึกจากหน้านี้'); }
+  e.target.value = '';
+});
+
+/* ================= BUDGET ================= */
 function loadBudget() {
   const saved = store.get('trip.budget', null);
-  return BUDGET_DEFAULT.map(b => {
-    const s = saved && saved.find(x => x.id === b.id);
-    return Object.assign({}, b, s && !b.auto ? { amount: s.amount } : {});
-  });
+  return BUDGET_DEFAULT.map(b => { const sv = saved && saved.find(x => x.id === b.id); return Object.assign({}, b, sv && !b.auto ? { amount: sv.amount } : {}); });
 }
 let budget = loadBudget();
 function renderBudget() {
-  const list = document.getElementById('budgetList');
-  list.innerHTML = budget.map((b, i) => `
+  $('budgetList').innerHTML = budget.map((b, i) => `
     <div class="flex items-center gap-3 py-3">
-      <span class="w-9 h-9 shrink-0 rounded-lg grid place-items-center" style="background:${b.color}1f;color:${b.color}">
-        <i data-lucide="${b.icon}" class="w-4 h-4"></i>
-      </span>
+      <span class="w-9 h-9 shrink-0 rounded-lg grid place-items-center" style="background:${b.color}1f;color:${b.color}"><i data-lucide="${b.icon}" class="w-4 h-4"></i></span>
       <label for="b-${b.id}" class="flex-1 text-sm sm:text-base leading-snug">${b.label}${b.auto ? `<span class="block text-xs text-ink/50 tnum" id="chargeNote"></span>` : ''}</label>
       <div class="flex items-center gap-1 rounded-lg border ${b.auto ? 'border-dawn/40 bg-dawn-100/60' : 'border-pine/15 bg-mist/60 focus-within:border-pine'} px-2 py-1">
         <span class="text-ink/50 text-sm">฿</span>
-        <input id="b-${b.id}" data-i="${i}" type="number" min="0" step="100" inputmode="numeric" value="${b.amount}" ${b.auto ? 'readonly aria-readonly="true"' : ''}
-               class="w-20 sm:w-24 bg-transparent text-right font-display tnum outline-none">
+        <input id="b-${b.id}" data-i="${i}" type="number" min="0" step="100" inputmode="numeric" value="${b.amount}" ${b.auto ? 'readonly aria-readonly="true"' : ''} class="w-20 sm:w-24 bg-transparent text-right font-display tnum outline-none">
       </div>
     </div>`).join('');
-  list.querySelectorAll('input:not([readonly])').forEach(inp => inp.addEventListener('input', () => {
-    budget[+inp.dataset.i].amount = Math.max(0, +inp.value || 0);
-    store.set('trip.budget', budget); updateTotals();
+  $('budgetList').querySelectorAll('input:not([readonly])').forEach(inp => inp.addEventListener('input', () => {
+    budget[+inp.dataset.i].amount = Math.max(0, +inp.value || 0); store.set('trip.budget', budget); updateTotals();
   }));
   icons(); updateTotals();
 }
 function updateTotals() {
-  const ch = budget.find(b => b.auto);
-  ch.amount = Math.round(SIM.cost);
-  const inp = document.getElementById('b-' + ch.id); if (inp) inp.value = ch.amount;
-  const note = document.getElementById('chargeNote');
-  if (note) note.textContent = `${Math.round(SIM.kwhCharged)} kWh × ${settings.price} ฿ · ${SIM.chargeCount} ครั้ง`;
-  const total = budget.reduce((s, b) => s + b.amount, 0);
-  document.getElementById('budgetTotal').textContent = fmtTHB(total);
-  document.getElementById('budgetCardTotal').textContent = fmtTHB(total);
-  document.getElementById('budgetBar').innerHTML = total ? budget.map(b =>
-    `<span style="width:${b.amount / total * 100}%;background:${b.color}" title="${esc(b.label)}"></span>`).join('') : '';
+  const ch = budget.find(b => b.auto); ch.amount = Math.round(SIM.cost);
+  const inp = $('b-' + ch.id); if (inp) inp.value = ch.amount;
+  const note = $('chargeNote'); if (note) note.textContent = `${Math.round(SIM.kwhCharged)} kWh × ${settings.price} ฿ · ${SIM.chargeCount} ครั้ง`;
+  const total = budget.reduce((s2, b) => s2 + b.amount, 0);
+  $('budgetTotal').textContent = fmtTHB(total); $('budgetCardTotal').textContent = fmtTHB(total);
+  $('budgetBar').innerHTML = total ? budget.map(b => `<span style="width:${b.amount / total * 100}%;background:${b.color}" title="${esc(b.label)}"></span>`).join('') : '';
 }
-document.getElementById('resetBudget').addEventListener('click', () => {
-  budget = BUDGET_DEFAULT.map(b => ({ ...b })); store.set('trip.budget', budget); renderBudget();
-});
+$('resetBudget').addEventListener('click', () => { budget = BUDGET_DEFAULT.map(b => ({ ...b })); store.set('trip.budget', budget); renderBudget(); });
 
-/* ---------------- CHECKLIST ---------------- */
+/* ================= CHECKLIST ================= */
 let checked = store.get('trip.checks', {});
 function renderChecks() {
-  const box = document.getElementById('checkGroups');
-  box.innerHTML = CHECKLIST.map((g, gi) => `
-    <fieldset>
-      <legend class="font-display text-sm font-semibold text-pine mb-2">${g.group}</legend>
-      <div class="space-y-1">
-        ${g.items.map((it, ii) => {
-          const k = `c${gi}-${ii}`, on = !!checked[k];
-          return `<label for="${k}" class="flex items-start gap-3 rounded-lg px-2 py-2 hover:bg-mist cursor-pointer">
-            <input id="${k}" type="checkbox" class="chk mt-0.5 shrink-0" ${on ? 'checked' : ''}>
-            <span class="text-sm sm:text-base ${on ? 'line-through text-ink/40' : ''}">${it}</span>
-          </label>`;
-        }).join('')}
-      </div>
-    </fieldset>`).join('');
-  box.querySelectorAll('input[type=checkbox]').forEach(c => c.addEventListener('change', () => {
+  $('checkGroups').innerHTML = CHECKLIST.map((g, gi) => `
+    <fieldset><legend class="font-display text-sm font-semibold text-pine mb-2">${g.group}</legend>
+      <div class="space-y-1">${g.items.map((it, ii) => {
+        const k = `c${gi}-${ii}`, on = !!checked[k];
+        return `<label for="${k}" class="flex items-start gap-3 rounded-lg px-2 py-2 hover:bg-mist cursor-pointer">
+          <input id="${k}" type="checkbox" class="chk mt-0.5 shrink-0" ${on ? 'checked' : ''}>
+          <span class="text-sm sm:text-base ${on ? 'line-through text-ink/40' : ''}">${it}</span></label>`;
+      }).join('')}</div></fieldset>`).join('');
+  $('checkGroups').querySelectorAll('input[type=checkbox]').forEach(c => c.addEventListener('change', () => {
     checked[c.id] = c.checked; store.set('trip.checks', checked);
-    c.nextElementSibling.classList.toggle('line-through', c.checked);
-    c.nextElementSibling.classList.toggle('text-ink/40', c.checked);
+    c.nextElementSibling.classList.toggle('line-through', c.checked); c.nextElementSibling.classList.toggle('text-ink/40', c.checked);
     updateCheckCount();
   }));
   updateCheckCount();
 }
 function updateCheckCount() {
-  const all = CHECKLIST.reduce((s, g) => s + g.items.length, 0);
-  const done = Object.values(checked).filter(Boolean).length;
-  document.getElementById('checkCount').textContent = `เตรียมแล้ว ${done}/${all}`;
-  document.getElementById('checkBar').style.width = (done / all * 100) + '%';
+  const all = CHECKLIST.reduce((s2, g) => s2 + g.items.length, 0), done = Object.values(checked).filter(Boolean).length;
+  $('checkCount').textContent = `เตรียมแล้ว ${done}/${all}`; $('checkBar').style.width = (done / all * 100) + '%';
 }
-document.getElementById('resetChecks').addEventListener('click', () => {
-  checked = {}; store.set('trip.checks', checked); renderChecks();
-});
+$('resetChecks').addEventListener('click', () => { checked = {}; store.set('trip.checks', checked); renderChecks(); });
 
-/* ---------------- INIT ---------------- */
-function refresh() {
+/* ================= INIT ================= */
+function refresh(soft) {
   SIM = simulate();
-  renderSummary(); renderChart(); renderDay(); updateTotals(); icons();
+  renderSummary(); renderChart(); updateTotals();
+  if (soft && mode === 'edit') softUpdate(); else renderDay();
+  icons();
 }
-renderDateRange(); renderSettings(); renderTabs(); renderBudget(); renderChecks(); refresh();
+renderHero(); renderDateRange(); renderSettings(); renderTabs(); renderBudget(); renderChecks(); refresh();
 </script>
 </body>
 </html>
